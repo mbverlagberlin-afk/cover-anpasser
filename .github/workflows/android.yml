@@ -1,0 +1,85 @@
+name: Android-App bauen
+
+on:
+  push:
+    branches: [main]
+    paths: ["index.html", "mobile/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      HAS_KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Abhängigkeiten
+        working-directory: mobile
+        run: npm ci
+
+      - name: Android-Projekt erzeugen
+        working-directory: mobile
+        run: |
+          npm run copy-web
+          npx cap add android
+          npx capacitor-assets generate --android
+          npx cap sync android
+          # Versionsnummer = Build-Nummer, damit Updates sich drüber installieren lassen
+          # Fester Debug-Schlüssel aus dem Repo, damit Updates sich über die alte Version installieren lassen
+          printf '\nandroid { signingConfigs { debug { storeFile file("../../debug.keystore"); storePassword "android"; keyAlias "androiddebugkey"; keyPassword "android" } } }\n' >> android/app/build.gradle
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.0.${{ github.run_number }}\"/" android/app/build.gradle
+
+      - name: Signierschlüssel (falls als Secret hinterlegt)
+        if: env.HAS_KS == 'true'
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          echo "$KS" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "SIGN=1" >> "$GITHUB_ENV"
+
+      - name: APK bauen
+        working-directory: mobile/android
+        env:
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          chmod +x gradlew
+          if [ "$SIGN" = "1" ]; then
+            ./gradlew assembleRelease --no-daemon
+            BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+            "$BT/zipalign" -f 4 app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
+            "$BT/apksigner" sign --ks "$RUNNER_TEMP/release.jks" --ks-pass env:KS_PASS --ks-key-alias "$KS_ALIAS" --out ../../Cover-Anpasser.apk aligned.apk
+          else
+            ./gradlew assembleDebug --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk ../../Cover-Anpasser.apk
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cover-Anpasser-APK
+          path: Cover-Anpasser.apk
+
+      - name: Als Download veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="android-v1.0.${{ github.run_number }}"
+          gh release create "$TAG" Cover-Anpasser.apk \
+            --title "Cover-Anpasser für Android 1.0.${{ github.run_number }}" \
+            --notes "APK herunterladen, öffnen und installieren (ggf. „Installation aus unbekannten Quellen“ erlauben)." \
+            --latest

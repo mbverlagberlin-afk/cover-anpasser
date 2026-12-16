@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cover-Anpasser für Bookmundo</title>
 <meta name="claude:search" content="Ein Werkzeug im Browser, das Buchcover auf die exakten Druckmaße von Bookmundo bringt. Man wählt Einband, Format, Papier und Seitenzahl, lädt Vorder- und Rückseite oder ein fertiges Gesamtcover hoch und speichert ein druckfertiges JPG oder PDF mit Beschnitt und Buchrücken. Ähnlich einem Cover-Rechner oder Umschlag-Generator für Self-Publisher.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -17,7 +17,9 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.1;margin:0}
-header{background:var(--acc);color:#fff;padding:18px 20px}
+:root{--st:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px));--sb:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px));--sl:max(env(safe-area-inset-left,0px),var(--safe-area-inset-left,0px));--sr:max(env(safe-area-inset-right,0px),var(--safe-area-inset-right,0px))}
+header{background:var(--acc);color:#fff;padding:calc(18px + var(--st)) calc(20px + var(--sr)) 18px calc(20px + var(--sl))}
+main{padding-left:calc(16px + var(--sl))!important;padding-right:calc(16px + var(--sr))!important}
 header .in{max-width:1400px;margin:auto;display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;justify-content:space-between}
 header h1{font-size:clamp(26px,4vw,40px)}
 header p{margin:0;opacity:.9;font-size:15px}
@@ -65,11 +67,11 @@ ul#checks{list-style:none;padding:0;margin:8px 0 0}
 #checks li::before{position:absolute;left:2px;top:6px;font-weight:700}
 #checks li.ok::before{content:"✓";color:var(--ok)}
 #checks li.w::before{content:"!";color:var(--warn)}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:8px;font-size:15px;max-width:90vw;display:none;z-index:9}
+#toast{position:fixed;left:50%;bottom:calc(20px + var(--sb));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:8px;font-size:15px;max-width:90vw;display:none;z-index:9}
 .legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin:8px 2px 0}
 .legend i{display:inline-block;width:14px;height:10px;margin-right:5px;vertical-align:-1px;border-radius:2px}
 [hidden]{display:none!important}
-footer{max-width:1400px;margin:0 auto;padding:4px 16px 30px;font-size:13px;color:var(--mute)}
+footer{max-width:1400px;margin:0 auto;padding:4px 16px calc(30px + var(--sb));font-size:13px;color:var(--mute)}
 footer a{color:var(--acc2)}
 </style>
 </head>
@@ -151,7 +153,7 @@ footer a{color:var(--acc2)}
 </div>
 <label for="t-size">Schriftgröße</label><input type="range" id="t-size" min="0.3" max="0.8" step="0.01" value="0.55">
 <label for="t-dir">Leserichtung</label>
-<select id="t-dir"><option value="down">Von oben nach unten (international üblich)</option><option value="up">Von unten nach oben (klassisch deutsch)</option></select>
+<select id="t-dir"><option value="down">Oben nach unten (international)</option><option value="up">Unten nach oben (klassisch dt.)</option></select>
 </div>
 </div>
 
@@ -204,7 +206,7 @@ footer a{color:var(--acc2)}
 <section class="card" style="margin-top:12px"><h2 style="font-size:18px;margin:0">Prüfung</h2><ul id="checks"></ul></section>
 </div>
 </main>
-<footer>Läuft komplett in deinem Browser – deine Bilder werden nirgends hochgeladen. Funktioniert in Chrome auf dem Chromebook.</footer>
+<footer>Läuft komplett in deinem Browser – deine Bilder werden nirgends hochgeladen. Funktioniert auf Chromebook, Computer und als Android-App.</footer>
 <div id="toast" role="status"></div>
 
 <script>
@@ -442,7 +444,16 @@ const ro=new ResizeObserver(()=>draw());ro.observe(pv.parentElement);
 let dl=null;
 if(window.claude&&window.claude.use) window.claude.use("downloads").then(d=>dl=d).catch(()=>{});
 function toast(t){const el=$("#toast");el.textContent=t;el.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>el.style.display="none",4500)}
+const CAP=window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()?window.Capacitor:null;
+const b64=blob=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=no;r.readAsDataURL(blob)});
 async function saveFile(name,blob){
+  if(CAP){
+    const {Filesystem,Share}=CAP.Plugins;
+    try{const r=await Filesystem.writeFile({path:name,data:await b64(blob),directory:"CACHE"});
+      await Share.share({title:name,files:[r.uri],dialogTitle:"Cover speichern oder teilen"});toast("Fertig: "+name)}
+    catch(e){const m=String(e&&e.message||e);toast(/cancel/i.test(m)?"Teilen abgebrochen – die Datei wurde nicht gespeichert.":"Speichern ging nicht: "+m)}
+    return;
+  }
   if(dl){try{await dl.save({filename:name,data:blob});toast("Gespeichert: "+name)}catch(e){toast(e&&e.code==="declined"?"Speichern abgebrochen.":"Speichern ging nicht: "+(e&&e.message||e))}return}
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),20000);toast("Gespeichert: "+name);
@@ -483,7 +494,7 @@ $("#dlFront").onclick=e=>{if(!ready())return;busy(e.target,async()=>{await fonts
 $("#dlTpl").onclick=e=>busy(e.target,async()=>{const g=geom(),c=canvasFor(g.W,g.H);const x=c.getContext("2d");render(x,c.width/g.W,{blank:1,guides:1});await saveFile(base()+"-vorlage.png",await blobOf(c,"image/png"))});
 
 vis();draw();
-if("serviceWorker" in navigator&&isSecureContext&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+if(!CAP&&"serviceWorker" in navigator&&isSecureContext&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 document.fonts&&document.fonts.ready.then(draw);
 }
 </script>

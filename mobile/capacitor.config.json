@@ -1,0 +1,7 @@
+{
+  "appId": "io.github.mbverlagberlinafk.coveranpasser",
+  "appName": "Cover-Anpasser",
+  "webDir": "www",
+  "android": { "allowMixedContent": false },
+  "plugins": { "SystemBars": { "insetsHandling": "css", "style": "DARK" } }
+}

@@ -11,6 +11,19 @@ Bringt Buchcover in wenigen Klicks auf die exakten Druckmaße von Bookmundo – 
    – oder Menü ⋮ → **„Streamen, speichern und teilen“** → **„Seite als App installieren …“**.
 3. Fertig: Der Cover-Anpasser liegt jetzt im Launcher und startet auch ohne Internet.
 
+## Android-App (Handy & Tablet)
+
+**Download:** https://github.com/mbverlagberlin-afk/cover-anpasser/releases/latest/download/Cover-Anpasser.apk
+
+1. Den Link auf dem Android-Gerät öffnen – die Datei `Cover-Anpasser.apk` wird heruntergeladen.
+2. Die Datei antippen. Beim ersten Mal fragt Android, ob der Browser Apps installieren darf → **„Zulassen“**.
+3. **„Installieren“** antippen – fertig.
+
+Fertige Cover werden über das Android-Teilen-Menü gespeichert: „In Dateien speichern“, Google Drive, E-Mail usw.
+Neue Versionen lassen sich einfach über die alte installieren (gleicher Link).
+
+Die APK wird bei jeder Änderung automatisch von GitHub gebaut (`.github/workflows/android.yml`, Projekt in `mobile/`).
+
 ## Was die App kann
 
 - Softcover, Hardcover und E-Book in allen 10 Bookmundo-Formaten
