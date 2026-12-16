@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cover-Anpasser für Bookmundo</title>
+<meta name="claude:search" content="Ein Werkzeug im Browser, das Buchcover auf die exakten Druckmaße von Bookmundo bringt. Man wählt Einband, Format, Papier und Seitenzahl, lädt Vorder- und Rückseite oder ein fertiges Gesamtcover hoch und speichert ein druckfertiges JPG oder PDF mit Beschnitt und Buchrücken. Ähnlich einem Cover-Rechner oder Umschlag-Generator für Self-Publisher.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1240e0">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=Playfair+Display:wght@700&family=Montserrat:wght@600&family=Merriweather:wght@700&family=Bebas+Neue&family=Lora:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0b10,#e8ebf5);--mute:light-dark(#5a6072,#9aa1b8);--zone:light-dark(#eef2ff,#141a30);--line:light-dark(#d5dbef,#263056);--acc:#1240e0;--acc2:light-dark(#1240e0,#7d9bff);--warn:light-dark(#b42318,#ff8a80);--ok:light-dark(#087443,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.1;margin:0}
+header{background:var(--acc);color:#fff;padding:18px 20px}
+header .in{max-width:1400px;margin:auto;display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;justify-content:space-between}
+header h1{font-size:clamp(26px,4vw,40px)}
+header p{margin:0;opacity:.9;font-size:15px}
+header a{color:#fff}
+main{max-width:1400px;margin:auto;padding:16px;display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}#stage{order:-1;position:static!important}}
+section.card{background:var(--zone);border-radius:10px;padding:16px;margin-bottom:14px}
+section.card h2{font-size:20px;margin-bottom:12px;display:flex;gap:10px;align-items:center}
+.num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;font-size:15px;flex:none}
+label{display:block;font-size:14px;font-weight:500;margin:10px 0 4px;color:var(--mute)}
+select,input[type=number],input[type=text]{width:100%;font:16px Inter,sans-serif;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+input[type=color]{width:52px;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:3px;flex:none}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px}
+:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg)}
+.seg button{flex:1;border:0;background:none;color:var(--ink);font:500 15px Inter,sans-serif;padding:10px 6px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+.row{display:flex;gap:10px;align-items:end}
+.row>*{flex:1}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.figs div{background:var(--bg);border-radius:8px;padding:8px 10px}
+.figs b{display:block;font:600 20px "Space Grotesk",sans-serif}
+.figs span{font-size:13px;color:var(--mute)}
+.slot{background:var(--bg);border-radius:8px;padding:12px;margin-top:10px}
+.slot h3{font-size:16px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.drop{display:flex;align-items:center;gap:10px;margin-top:8px;border:2px dashed var(--line);border-radius:8px;padding:10px;cursor:pointer;min-height:56px}
+.drop.over{border-color:var(--acc)}
+.drop img{width:44px;height:44px;object-fit:cover;border-radius:4px;flex:none}
+.drop span{font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:8px;background:var(--acc);color:#fff;font:600 15px Inter,sans-serif;padding:12px 14px;min-height:44px;cursor:pointer;width:100%}
+.btn.sec{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.small{font-size:13px;color:var(--mute);margin:6px 0 0}
+.linkbtn{border:0;background:none;color:var(--acc2);font:500 14px Inter,sans-serif;cursor:pointer;padding:6px;min-height:32px}
+.btns{display:grid;gap:8px}
+#stage{position:sticky;top:12px}
+.canvwrap{background:repeating-conic-gradient(light-dark(#e9ecf5,#161c30) 0 25%,transparent 0 50%) 0 0/20px 20px;border-radius:10px;padding:14px;display:grid;place-items:center}
+canvas#pv{max-width:100%;height:auto;box-shadow:0 6px 24px rgba(0,0,0,.25);touch-action:none;cursor:grab;display:block}
+.bar{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between;margin:10px 2px}
+.bar label{display:inline-flex;gap:6px;align-items:center;margin:0;color:var(--ink);font-size:15px;min-height:36px;cursor:pointer}
+.bar input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+.dims{font:600 18px "Space Grotesk",sans-serif}
+ul#checks{list-style:none;padding:0;margin:8px 0 0}
+#checks li{padding:6px 0 6px 26px;position:relative;font-size:15px;border-top:1px solid var(--line)}
+#checks li::before{position:absolute;left:2px;top:6px;font-weight:700}
+#checks li.ok::before{content:"✓";color:var(--ok)}
+#checks li.w::before{content:"!";color:var(--warn)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:8px;font-size:15px;max-width:90vw;display:none;z-index:9}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin:8px 2px 0}
+.legend i{display:inline-block;width:14px;height:10px;margin-right:5px;vertical-align:-1px;border-radius:2px}
+[hidden]{display:none!important}
+footer{max-width:1400px;margin:0 auto;padding:4px 16px 30px;font-size:13px;color:var(--mute)}
+footer a{color:var(--acc2)}
+</style>
+</head>
+<body>
+<header><div class="in">
+<h1>Cover-Anpasser für Bookmundo</h1>
+<p>Buchcover in wenigen Klicks auf die exakten Druckmaße bringen – mit Beschnitt und Buchrücken.</p>
+</div></header>
+
+<main>
+<div id="side">
+<section class="card">
+<h2><span class="num">1</span>Dein Buch</h2>
+<label>Einband</label>
+<div class="seg" id="binding">
+<button data-v="soft" aria-pressed="true">Softcover</button>
+<button data-v="hard" aria-pressed="false">Hardcover</button>
+<button data-v="ebook" aria-pressed="false">E-Book</button>
+</div>
+<label for="size">Format</label>
+<select id="size"></select>
+<div id="paperRow">
+<div class="row">
+<div><label for="paper">Papier</label>
+<select id="paper">
+<option value="cream">Cremeweiß (Romandruck)</option>
+<option value="white">Weiß (Offset)</option>
+<option value="photo">Fotomatt Weiß</option>
+</select></div>
+<div style="flex:0 0 120px"><label for="pages">Seitenzahl</label>
+<input type="number" id="pages" min="2" max="1000" step="2" value="144" inputmode="numeric"></div>
+</div>
+</div>
+<div class="figs" id="figs"></div>
+<p class="small">Maße wie im offiziellen <a href="https://publishde.bookmundo.com/site/index.php?r=covercalc/index" target="_blank" rel="noopener" style="color:var(--acc2)">Bookmundo-Cover-Rechner</a> (Stand Dez. 2026).</p>
+</section>
+
+<section class="card">
+<h2><span class="num">2</span>Deine Bilder</h2>
+<div class="seg" id="mode">
+<button data-v="parts" aria-pressed="true">Einzelne Bilder</button>
+<button data-v="full" aria-pressed="false">Fertiges Gesamtcover</button>
+</div>
+<p class="small" id="modeHint"></p>
+
+<div id="partsBox">
+<div class="slot" id="slot-front">
+<h3>Vorderseite <button class="linkbtn" data-reset="front">Zentrieren</button></h3>
+<div class="drop" data-slot="front"><img alt="" hidden><span>Bild antippen oder hierher ziehen (JPG, PNG)</span></div>
+<label for="z-front">Zoom</label><input type="range" id="z-front" min="1" max="3" step="0.01" value="1">
+</div>
+<div class="slot" id="slot-back">
+<h3>Rückseite <button class="linkbtn" data-reset="back">Zentrieren</button></h3>
+<div class="drop" data-slot="back"><img alt="" hidden><span>Bild wählen – oder nur Farbe nutzen</span></div>
+<div class="row"><div><label for="z-back">Zoom</label><input type="range" id="z-back" min="1" max="3" step="0.01" value="1"></div>
+<div style="flex:0 0 auto"><label for="c-back">Farbe</label><input type="color" id="c-back" value="#1d2340"></div></div>
+<button class="linkbtn" data-clear="back">Bild entfernen</button>
+</div>
+<div class="slot" id="slot-spine">
+<h3>Buchrücken</h3>
+<div class="row">
+<div><label for="c-spine">Hintergrund</label>
+<div class="row" style="align-items:center"><input type="color" id="c-spine" value="#1d2340" style="flex:none"><button class="linkbtn" id="pickFront" style="flex:1;text-align:left">Farbe von Vorderseite übernehmen</button></div></div>
+</div>
+<label for="t-title">Titel auf dem Rücken</label>
+<input type="text" id="t-title" placeholder="z. B. Der Sommer am See">
+<label for="t-author">Autor/in</label>
+<input type="text" id="t-author" placeholder="z. B. Anna Beispiel">
+<div class="row">
+<div><label for="t-font">Schrift</label>
+<select id="t-font">
+<option value="Montserrat|600">Montserrat</option>
+<option value="Playfair Display|700">Playfair Display</option>
+<option value="Merriweather|700">Merriweather</option>
+<option value="Lora|600">Lora</option>
+<option value="Bebas Neue|400">Bebas Neue</option>
+</select></div>
+<div style="flex:0 0 auto"><label for="t-color">Textfarbe</label><input type="color" id="t-color" value="#ffffff"></div>
+</div>
+<label for="t-size">Schriftgröße</label><input type="range" id="t-size" min="0.3" max="0.8" step="0.01" value="0.55">
+<label for="t-dir">Leserichtung</label>
+<select id="t-dir"><option value="down">Von oben nach unten (international üblich)</option><option value="up">Von unten nach oben (klassisch deutsch)</option></select>
+</div>
+</div>
+
+<div id="fullBox" hidden>
+<div class="slot">
+<h3>Gesamtcover (Rückseite + Rücken + Vorderseite)</h3>
+<div class="drop" data-slot="full"><img alt="" hidden><span>Bild antippen oder hierher ziehen</span></div>
+<label for="fit">Wie anpassen?</label>
+<select id="fit">
+<option value="smart">Schlau: nur Rücken neu einpassen</option>
+<option value="cover">Füllen und überstehende Ränder abschneiden</option>
+<option value="stretch">Auf exakte Größe ziehen (kann verzerren)</option>
+</select>
+<div id="oldSpineRow">
+<label for="oldSpine">Rückenbreite im alten Bild (mm) – leer lassen für automatisch</label>
+<input type="number" id="oldSpine" min="0" step="0.1" placeholder="automatisch">
+<p class="small" id="oldSpineInfo"></p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="card">
+<h2><span class="num">3</span>Speichern</h2>
+<div class="btns">
+<button class="btn" id="dlJpg">Cover als JPG (300 dpi) speichern</button>
+<button class="btn sec" id="dlPdf">Cover als PDF speichern</button>
+<button class="btn sec" id="dlFront">Nur Vorderseite als JPG (Shop, Social Media)</button>
+<button class="btn sec" id="dlTpl">Leere Vorlage mit Hilfslinien (PNG)</button>
+</div>
+<p class="small">Bookmundo nimmt JPG, PNG oder PDF mit Beschnitt und ohne Schnittmarken, mindestens 250 dpi. Hilfslinien werden nie mitgespeichert.</p>
+</section>
+</div>
+
+<div id="stage">
+<div class="bar">
+<span class="dims" id="dims"></span>
+<span>
+<label><input type="checkbox" id="g-guides" checked> Hilfslinien</label>
+<label><input type="checkbox" id="g-barcode" checked> Barcode-Feld</label>
+</span>
+</div>
+<div class="canvwrap"><canvas id="pv" width="800" height="560" aria-label="Vorschau des Buchcovers"></canvas></div>
+<div class="legend">
+<span><i style="background:rgba(230,40,60,.45)"></i>Beschnitt (wird abgeschnitten bzw. umgeschlagen)</span>
+<span><i style="border:2px dashed #1240e0"></i>Sicherheitsabstand für Text</span>
+<span><i style="background:rgba(255,255,255,.85);border:1px solid #888"></i>Barcode-Platz freihalten</span>
+</div>
+<p class="small">Tipp: Im Bild ziehen verschiebt Vorder- oder Rückseite.</p>
+<section class="card" style="margin-top:12px"><h2 style="font-size:18px;margin:0">Prüfung</h2><ul id="checks"></ul></section>
+</div>
+</main>
+<footer>Läuft komplett in deinem Browser – deine Bilder werden nirgends hochgeladen. Funktioniert in Chrome auf dem Chromebook.</footer>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const SIZES=[["Klein",135,215],["Mittel 1",155,235],["Mittel 2",170,240],["Groß 1",193,260],["A5",148,210],["A4",210,297],["Großes Viereck",200,200],["Liegend (Querformat)",210,155],["Taschenbuch",110,180],["Taschenbuch",120,190]];
+const DPI=300, MINDPI=250;
+const S={binding:"soft",size:1,paper:"cream",pages:144,mode:"parts",fit:"smart",oldSpine:"",
+  cBack:"#1d2340",cSpine:"#1d2340",title:"",author:"",font:"Montserrat|600",tColor:"#ffffff",tSize:.55,tDir:"down",guides:true,barcode:true,
+  t:{front:{z:1,ox:0,oy:0},back:{z:1,ox:0,oy:0},full:{z:1,ox:0,oy:0}}};
+const IMG={front:null,back:null,full:null};
+try{Object.assign(S,JSON.parse(localStorage.getItem("bm-cover")||"{}"),{t:S.t})}catch(e){}
+const save=()=>{try{const {t,...r}=S;localStorage.setItem("bm-cover",JSON.stringify(r))}catch(e){}};
+
+$("#size").innerHTML=SIZES.map((s,i)=>`<option value="${i}">${s[0]} – ${s[1]} × ${s[2]} mm</option>`).join("");
+
+const r1=v=>Math.round(v*10)/10, c05=v=>Math.ceil(v*2-1e-9)/2, r05=v=>Math.round(v*2)/2;
+function spine(){
+  const p=Math.min(1000,Math.max(2,+S.pages||0));
+  if(S.binding==="soft") return {cream:.0675*p+.62,white:.052*p+.6,photo:.0575*p+.61}[S.paper];
+  if(S.binding==="hard") return {cream:c05(.07342*p+4.95),white:r05(.0565*p+5.2),photo:c05(.06259*p+4.95)}[S.paper];
+  return 0;
+}
+function geom(){
+  const [,w,h]=SIZES[S.size];
+  if(S.binding==="ebook") return {eb:1,b:0,pw:w,ph:h,s:0,W:w,H:h,front:[0,0,w,h],trim:[0,0,w,h]};
+  const hard=S.binding==="hard", b=hard?17:3, pw=hard?w+4:w, ph=hard?h+4:h, s=spine();
+  const W=2*b+2*pw+s, H=2*b+ph;
+  return {b,pw,ph,s,W,H,
+    back:[0,0,b+pw,H], sp:[b+pw,0,s,H], front:[b+pw+s,0,b+pw,H],
+    trim:[b,b,2*pw+s,ph],
+    bc:[b+pw-10-43,b+ph-20-40,43,40]};
+}
+const fmt=v=>v.toLocaleString("de-DE",{minimumFractionDigits:1,maximumFractionDigits:1});
+
+// ---------- drawing ----------
+function coverRect(img,rect,t){
+  const [x,y,w,h]=rect, s=Math.max(w/img.width,h/img.height)*t.z, dw=img.width*s, dh=img.height*s;
+  const mx=(dw-w)/2,my=(dh-h)/2; t.ox=Math.max(-mx,Math.min(mx,t.ox)); t.oy=Math.max(-my,Math.min(my,t.oy));
+  return [x+w/2+t.ox-dw/2, y+h/2+t.oy-dh/2, dw, dh];
+}
+function clip(ctx,k,[x,y,w,h]){ctx.beginPath();ctx.rect(x*k,y*k,w*k,h*k);ctx.clip()}
+function drawCover(ctx,img,rect,t,k){const d=coverRect(img,rect,t);ctx.save();clip(ctx,k,rect);ctx.drawImage(img,d[0]*k,d[1]*k,d[2]*k,d[3]*k);ctx.restore()}
+function smartParts(g,img){
+  const sc=img.height/g.H; // px per mm
+  let old=S.oldSpine!==""&&!isNaN(+S.oldSpine)?+S.oldSpine*sc:img.width-2*(g.b+g.pw)*sc;
+  old=Math.max(0,Math.min(img.width*.5,old));
+  const side=(img.width-old)/2;
+  return {side,old,oldMm:old/sc};
+}
+function render(ctx,k,opt={}){
+  const g=geom();
+  ctx.save();ctx.fillStyle="#fff";ctx.fillRect(0,0,g.W*k,g.H*k);
+  if(!opt.blank){
+    if(S.mode==="full"&&!g.eb){
+      const im=IMG.full;
+      if(im){
+        if(S.fit==="stretch") ctx.drawImage(im,0,0,g.W*k,g.H*k);
+        else if(S.fit==="cover") drawCover(ctx,im,[0,0,g.W,g.H],S.t.full,k);
+        else{
+          const p=smartParts(g,im);
+          ctx.drawImage(im,0,0,p.side,im.height,0,0,g.back[2]*k,g.H*k);
+          if(p.old>=1) ctx.drawImage(im,p.side,0,p.old,im.height,g.sp[0]*k,0,g.s*k+.5,g.H*k);
+          else{ctx.fillStyle=S.cSpine;ctx.fillRect(g.sp[0]*k,0,g.s*k,g.H*k)}
+          ctx.drawImage(im,im.width-p.side,0,p.side,im.height,g.front[0]*k,0,g.front[2]*k,g.H*k);
+        }
+      }else if(opt.preview) hint(ctx,k,[0,0,g.W,g.H],"Gesamtcover hier hinein");
+    }else{
+      if(!g.eb){
+        ctx.fillStyle=S.cBack;ctx.fillRect(0,0,g.back[2]*k,g.H*k);
+        if(IMG.back) drawCover(ctx,IMG.back,g.back,S.t.back,k);
+        ctx.fillStyle=S.cSpine;ctx.fillRect(g.sp[0]*k-.5,0,g.s*k+1,g.H*k);
+      }
+      if(IMG.front) drawCover(ctx,IMG.front,g.front,S.t.front,k);
+      else if(opt.preview) hint(ctx,k,g.front,"Vorderseite");
+    }
+    if(!g.eb&&(S.mode==="parts"||!IMG.full||S.fit==="smart"&&smartParts(g,IMG.full).old<1)) spineText(ctx,k,g);
+  }
+  if(opt.guides) guides(ctx,k,g);
+  ctx.restore();
+}
+function hint(ctx,k,[x,y,w,h],txt){
+  ctx.fillStyle="#e4e8f6";ctx.fillRect(x*k,y*k,w*k,h*k);
+  ctx.fillStyle="#6b7390";ctx.font=`600 ${Math.max(12,w*k/12)}px Inter,sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText(txt,(x+w/2)*k,(y+h/2)*k);
+}
+function spineText(ctx,k,g){
+  const txt=[S.title.trim(),S.author.trim()].filter(Boolean);
+  if(!txt.length||g.s<2) return;
+  const [fam,wt]=S.font.split("|"), fs=g.s*S.tSize*k, len=(g.ph-16)*k;
+  ctx.save();clip(ctx,k,g.sp);
+  ctx.translate((g.sp[0]+g.s/2)*k,(g.H/2)*k);ctx.rotate(S.tDir==="down"?Math.PI/2:-Math.PI/2);
+  ctx.fillStyle=S.tColor;ctx.textBaseline="middle";
+  let f=fs;const set=()=>ctx.font=`${wt} ${f}px "${fam}",sans-serif`;set();
+  const gap=f*1.6, widths=()=>txt.reduce((a,t)=>a+ctx.measureText(t).width,0)+(txt.length-1)*f*1.6;
+  while(widths()>len&&f>2){f*=.95;set()}
+  if(txt.length===1){ctx.textAlign="center";ctx.fillText(txt[0],0,0)}
+  else{ctx.textAlign="left";ctx.fillText(txt[0],-len/2,0);ctx.textAlign="right";ctx.fillText(txt[1],len/2,0)}
+  ctx.restore();
+}
+function guides(ctx,k,g){
+  const [tx,ty,tw,th]=g.trim;
+  ctx.save();
+  if(g.b){ctx.fillStyle="rgba(230,40,60,.42)";ctx.beginPath();ctx.rect(0,0,g.W*k,g.H*k);ctx.rect(tx*k,ty*k,tw*k,th*k);ctx.fill("evenodd")}
+  ctx.lineWidth=Math.max(1,k*.35);ctx.strokeStyle="#e6283c";ctx.setLineDash([]);ctx.strokeRect(tx*k,ty*k,tw*k,th*k);
+  if(!g.eb){
+    ctx.strokeStyle="#ffffff";ctx.setLineDash([k*2,k*1.5]);
+    for(const x of [g.sp[0],g.sp[0]+g.s]){ctx.beginPath();ctx.moveTo(x*k,0);ctx.lineTo(x*k,g.H*k);ctx.stroke()}
+    ctx.strokeStyle="#000";ctx.lineDashOffset=k*1.75;
+    for(const x of [g.sp[0],g.sp[0]+g.s]){ctx.beginPath();ctx.moveTo(x*k,0);ctx.lineTo(x*k,g.H*k);ctx.stroke()}
+    ctx.lineDashOffset=0;
+  }
+  const m=5;ctx.strokeStyle="#1240e0";ctx.setLineDash([k*1.5,k*1.5]);ctx.lineWidth=Math.max(1,k*.3);
+  const panels=g.eb?[[0,0,g.pw,g.ph]]:[[g.b,g.b,g.pw,g.ph],[g.b+g.pw+g.s,g.b,g.pw,g.ph]];
+  for(const [x,y,w,h] of panels) ctx.strokeRect((x+m)*k,(y+m)*k,(w-2*m)*k,(h-2*m)*k);
+  if(S.barcode&&g.bc){const [x,y,w,h]=g.bc;ctx.setLineDash([]);ctx.fillStyle="rgba(255,255,255,.88)";ctx.fillRect(x*k,y*k,w*k,h*k);ctx.strokeStyle="#555";ctx.strokeRect(x*k,y*k,w*k,h*k);
+    ctx.fillStyle="#333";ctx.font=`600 ${3.6*k}px Inter,sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("Barcode",(x+w/2)*k,(y+h/2-2.5)*k);ctx.fillText("freihalten",(x+w/2)*k,(y+h/2+2.5)*k)}
+  if(!g.eb){ctx.fillStyle="rgba(0,0,0,.55)";ctx.font=`600 ${5*k}px Inter,sans-serif`;ctx.textAlign="center";ctx.textBaseline="top";
+    ctx.fillText("Rückseite",(g.b+g.pw/2)*k,(g.b+6)*k);ctx.fillText("Vorderseite",(g.front[0]+g.pw/2)*k,(g.b+6)*k)}
+  ctx.restore();
+}
+
+// ---------- preview ----------
+const pv=$("#pv"), pctx=pv.getContext("2d");
+let pk=1;
+function draw(){
+  const g=geom(), box=pv.parentElement.clientWidth-28, maxH=Math.max(260,innerHeight*.62);
+  let cssW=Math.min(box,maxH*g.W/g.H);const dpr=devicePixelRatio||1;
+  pk=cssW/g.W; pv.style.width=cssW+"px"; pv.width=Math.round(g.W*pk*dpr); pv.height=Math.round(g.H*pk*dpr);
+  pctx.setTransform(dpr,0,0,dpr,0,0);
+  render(pctx,pk,{preview:1,guides:S.guides});
+  ui(g);
+}
+function ui(g){
+  const px=v=>Math.round(v/25.4*DPI);
+  $("#dims").textContent=`${fmt(g.W)} × ${fmt(g.H)} mm`;
+  const f=g.eb?[["Format",`${g.W} × ${g.H} mm`],["Pixel (300 dpi)",`${px(g.W)} × ${px(g.H)}`]]
+   :[["Gesamt inkl. Beschnitt",`${fmt(g.W)} × ${fmt(g.H)} mm`],["Rückenbreite",`${fmt(g.s)} mm`],
+     [S.binding==="hard"?"Umschlag (Beschnitt)":"Beschnitt",`${g.b} mm je Seite`],["Pixel (300 dpi)",`${px(g.W)} × ${px(g.H)}`]];
+  $("#figs").innerHTML=f.map(([a,b])=>`<div><b>${b}</b><span>${a}</span></div>`).join("");
+  // checks
+  const c=[];
+  const res=(name,img,rect,t)=>{if(!img)return;const d=coverRect(img,rect,t);const dpi=img.width/(d[2]/25.4);
+    c.push(dpi>=MINDPI?["ok",`${name}: ${Math.round(dpi)} dpi – scharf genug`]:["w",`${name}: nur ${Math.round(dpi)} dpi – Bookmundo verlangt mindestens 250. Bild mit höherer Auflösung nehmen.`])};
+  if(S.mode==="full"&&!g.eb){
+    if(!IMG.full) c.push(["w","Noch kein Gesamtcover gewählt."]);
+    else{
+      const dpi=S.fit==="cover"?IMG.full.width/(coverRect(IMG.full,[0,0,g.W,g.H],S.t.full)[2]/25.4):IMG.full.height/(g.H/25.4);
+      c.push(dpi>=MINDPI?["ok",`Gesamtcover: ${Math.round(dpi)} dpi – scharf genug`]:["w",`Gesamtcover: nur ${Math.round(dpi)} dpi – mindestens 250 nötig.`]);
+      const ar=IMG.full.width/IMG.full.height, want=g.W/g.H;
+      if(S.fit==="stretch"&&Math.abs(ar/want-1)>.02) c.push(["w",`Das Bild wird um ${Math.round(Math.abs(ar/want-1)*100)} % verzerrt. Besser „Schlau“ wählen.`]);
+      if(S.fit==="smart"){const p=smartParts(g,IMG.full);$("#oldSpineInfo").textContent=`Erkannter Rücken im alten Bild: ${fmt(p.oldMm)} mm → neu: ${fmt(g.s)} mm`;
+        if(Math.abs(p.oldMm-g.s)>.3) c.push(["ok",`Rücken wird von ${fmt(p.oldMm)} mm auf ${fmt(g.s)} mm angepasst.`]);}
+    }
+  }else{
+    if(!IMG.front) c.push(["w","Noch keine Vorderseite gewählt."]);
+    res("Vorderseite",IMG.front,g.front,S.t.front);
+    if(!g.eb) res("Rückseite",IMG.back,g.back,S.t.back);
+    if(!g.eb&&(S.title||S.author)&&g.s<6) c.push(["w",`Rücken ist nur ${fmt(g.s)} mm breit – Text wird sehr klein. Bei so dünnen Büchern lieber ohne Rückentext.`]);
+  }
+  if(!g.eb) c.push(["ok","Text und Wichtiges innerhalb der blauen Linie lassen; das Barcode-Feld auf der Rückseite frei lassen."]);
+  if(S.binding==="hard") c.push(["ok","Hardcover: der rote Rand (17 mm) wird um den Karton nach innen geschlagen."]);
+  $("#checks").innerHTML=c.map(([k,t])=>`<li class="${k}">${t.replace(/[&<>]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[m])}</li>`).join("");
+}
+
+// ---------- controls ----------
+function seg(id,key,after){
+  const el=$(id);
+  const sync=()=>el.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===S[key]));
+  el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S[key]=b.dataset.v;sync();after&&after();save();draw()});
+  sync();
+}
+function vis(){
+  const eb=S.binding==="ebook";
+  $("#paperRow").hidden=eb;$("#slot-back").hidden=eb;$("#slot-spine").hidden=eb;$("#mode").hidden=eb;
+  if(eb&&S.mode==="full"){S.mode="parts";$$("#mode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v==="parts"))}
+  $("#partsBox").hidden=S.mode!=="parts";$("#fullBox").hidden=S.mode!=="full";
+  $("#oldSpineRow").hidden=S.fit!=="smart";
+  $("#g-barcode").parentElement.hidden=eb;
+  $("#modeHint").textContent=eb?"E-Book: nur die Vorderseite wird gebraucht.":S.mode==="parts"?"Vorderseite und Rückseite getrennt hochladen – der Rücken wird automatisch gebaut.":"Du hast schon ein komplettes Cover (z. B. für eine andere Seitenzahl)? Hier wird es passend gemacht.";
+  $("#dlFront").textContent=eb?"E-Book-Cover als JPG speichern":"Nur Vorderseite als JPG (Shop, Social Media)";
+  $("#dlJpg").hidden=eb;$("#dlPdf").hidden=eb;
+}
+seg("#binding","binding",vis);seg("#mode","mode",vis);
+const bind=(id,key,ev="input",conv=v=>v)=>{const el=$(id);el.value=S[key];el.addEventListener(ev,()=>{S[key]=conv(el.value);vis();save();draw()})};
+bind("#size","size","change",v=>+v);bind("#paper","paper","change");bind("#pages","pages","input");
+bind("#fit","fit","change");bind("#oldSpine","oldSpine");bind("#c-back","cBack");bind("#c-spine","cSpine");
+bind("#t-title","title");bind("#t-author","author");bind("#t-font","font","change");bind("#t-color","tColor");bind("#t-size","tSize","input",v=>+v);bind("#t-dir","tDir","change");
+$("#pages").addEventListener("change",()=>{let p=Math.round(+$("#pages").value||0);p=Math.max(2,Math.min(1000,p));if(p%2)p++;$("#pages").value=S.pages=p;save();draw()});
+$("#g-guides").checked=S.guides;$("#g-barcode").checked=S.barcode;
+$("#g-guides").onchange=e=>{S.guides=e.target.checked;save();draw()};
+$("#g-barcode").onchange=e=>{S.barcode=e.target.checked;save();draw()};
+for(const s of ["front","back"]) $("#z-"+s).addEventListener("input",e=>{S.t[s].z=+e.target.value;draw()});
+$$("[data-reset]").forEach(b=>b.onclick=()=>{const t=S.t[b.dataset.reset];t.ox=t.oy=0;t.z=1;$("#z-"+b.dataset.reset).value=1;draw()});
+$$("[data-clear]").forEach(b=>b.onclick=()=>{const s=b.dataset.clear;IMG[s]=null;const d=$(`.drop[data-slot=${s}]`);d.querySelector("img").hidden=true;d.querySelector("span").textContent="Bild wählen – oder nur Farbe nutzen";draw()});
+$("#pickFront").onclick=()=>{
+  const im=IMG.front||IMG.full;if(!im){toast("Erst eine Vorderseite wählen.");return}
+  const c=document.createElement("canvas");c.width=c.height=1;const x=c.getContext("2d");
+  if(im===IMG.front)x.drawImage(im,0,0,Math.max(1,im.width*.08),im.height,0,0,1,1);else x.drawImage(im,im.width*.5,0,im.width*.04,im.height,0,0,1,1);
+  const d=x.getImageData(0,0,1,1).data;S.cSpine="#"+[d[0],d[1],d[2]].map(v=>v.toString(16).padStart(2,"0")).join("");$("#c-spine").value=S.cSpine;save();draw();
+};
+
+// uploads
+const inp=document.createElement("input");inp.type="file";inp.accept="image/jpeg,image/png,image/webp";let target=null;
+inp.onchange=()=>{if(inp.files[0])load(target,inp.files[0]);inp.value=""};
+function load(slot,file){
+  if(!/^image\/(jpeg|png|webp|gif|bmp)$/.test(file.type)){toast("Bitte ein JPG- oder PNG-Bild wählen.");return}
+  const url=URL.createObjectURL(file), im=new Image();
+  im.onload=()=>{IMG[slot]=im;S.t[slot]={z:1,ox:0,oy:0};const z=$("#z-"+slot);if(z)z.value=1;
+    const d=$(`.drop[data-slot=${slot}]`);const th=d.querySelector("img");th.src=url;th.hidden=false;
+    d.querySelector("span").textContent=`${file.name} · ${im.width} × ${im.height} px`;draw()};
+  im.onerror=()=>toast("Dieses Bild konnte nicht geöffnet werden.");im.src=url;
+}
+$$(".drop").forEach(d=>{
+  d.tabIndex=0;d.setAttribute("role","button");
+  d.onclick=()=>{target=d.dataset.slot;inp.click()};
+  d.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();d.click()}};
+  d.ondragover=e=>{e.preventDefault();d.classList.add("over")};d.ondragleave=()=>d.classList.remove("over");
+  d.ondrop=e=>{e.preventDefault();d.classList.remove("over");const f=e.dataTransfer.files[0];if(f)load(d.dataset.slot,f)};
+});
+// drag image on canvas
+let drag=null;
+pv.addEventListener("pointerdown",e=>{
+  const g=geom(),r=pv.getBoundingClientRect(),x=(e.clientX-r.left)/pk;
+  let slot=null;
+  if(S.mode==="full"&&!g.eb){if(IMG.full&&S.fit==="cover")slot="full"}
+  else if(g.eb||x>=g.front[0]){if(IMG.front)slot="front"}else if(x<g.back[2]&&IMG.back)slot="back";
+  if(!slot)return;drag={slot,x:e.clientX,y:e.clientY};pv.setPointerCapture(e.pointerId);pv.style.cursor="grabbing";
+});
+pv.addEventListener("pointermove",e=>{if(!drag)return;const t=S.t[drag.slot];t.ox+=(e.clientX-drag.x)/pk;t.oy+=(e.clientY-drag.y)/pk;drag.x=e.clientX;drag.y=e.clientY;draw()});
+const end=()=>{drag=null;pv.style.cursor="grab"};pv.addEventListener("pointerup",end);pv.addEventListener("pointercancel",end);
+const ro=new ResizeObserver(()=>draw());ro.observe(pv.parentElement);
+
+// ---------- export ----------
+let dl=null;
+if(window.claude&&window.claude.use) window.claude.use("downloads").then(d=>dl=d).catch(()=>{});
+function toast(t){const el=$("#toast");el.textContent=t;el.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>el.style.display="none",4500)}
+async function saveFile(name,blob){
+  if(dl){try{await dl.save({filename:name,data:blob});toast("Gespeichert: "+name)}catch(e){toast(e&&e.code==="declined"?"Speichern abgebrochen.":"Speichern ging nicht: "+(e&&e.message||e))}return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),20000);toast("Gespeichert: "+name);
+}
+async function fontsReady(){try{const [f,w]=S.font.split("|");await document.fonts.load(`${w} 40px "${f}"`)}catch(e){}}
+function canvasFor(wmm,hmm){const c=document.createElement("canvas");c.width=Math.round(wmm/25.4*DPI);c.height=Math.round(hmm/25.4*DPI);return c}
+const blobOf=(c,type,q)=>new Promise(r=>c.toBlob(r,type,q));
+async function jpegWithDpi(c){
+  const b=new Uint8Array(await (await blobOf(c,"image/jpeg",.95)).arrayBuffer());
+  if(b[2]===0xFF&&b[3]===0xE0&&b[6]===0x4A&&b[7]===0x46){b[13]=1;b[14]=DPI>>8;b[15]=DPI&255;b[16]=DPI>>8;b[17]=DPI&255}
+  return b;
+}
+function pdf(jpg,pxW,pxH,wmm,hmm,bleed){
+  const pt=v=>(v*72/25.4).toFixed(3), enc=new TextEncoder(), parts=[], off=[];let len=0;
+  const push=x=>{const u=typeof x==="string"?enc.encode(x):x;parts.push(u);len+=u.length};
+  const obj=(n,body)=>{off[n]=len;push(`${n} 0 obj\n`);body();push("\nendobj\n")};
+  const W=pt(wmm),H=pt(hmm),bx=pt(bleed),tw=pt(wmm-2*bleed),th=pt(hmm-2*bleed);
+  const content=`q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
+  push("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+  obj(1,()=>push("<< /Type /Catalog /Pages 2 0 R >>"));
+  obj(2,()=>push("<< /Type /Pages /Kids [3 0 R] /Count 1 >>"));
+  obj(3,()=>push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /BleedBox [0 0 ${W} ${H}] /TrimBox [${bx} ${bx} ${(+bx+ +tw).toFixed(3)} ${(+bx+ +th).toFixed(3)}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`));
+  obj(4,()=>{push(`<< /Type /XObject /Subtype /Image /Width ${pxW} /Height ${pxH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`);push(jpg);push("\nendstream")});
+  obj(5,()=>push(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`));
+  const x=len;push(`xref\n0 6\n0000000000 65535 f \n${off.slice(1).map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")}trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${x}\n%%EOF\n`);
+  return new Blob(parts,{type:"application/pdf"});
+}
+const base=()=>{const g=geom();return `cover-${S.binding==="hard"?"hardcover":S.binding==="soft"?"softcover":"ebook"}-${SIZES[S.size][1]}x${SIZES[S.size][2]}${g.eb?"":"-"+S.pages+"s"}`};
+function ready(){const need=S.mode==="full"&&S.binding!=="ebook"?IMG.full:IMG.front;if(!need){toast("Bitte zuerst ein Bild wählen.");return false}return true}
+async function busy(btn,fn){const t=btn.textContent;btn.disabled=true;btn.textContent="Wird erstellt …";try{await fn()}catch(e){toast("Fehler: "+e.message)}btn.disabled=false;btn.textContent=t}
+$("#dlJpg").onclick=e=>{if(!ready())return;busy(e.target,async()=>{await fontsReady();const g=geom(),c=canvasFor(g.W,g.H);render(c.getContext("2d"),c.width/g.W);await saveFile(base()+".jpg",new Blob([await jpegWithDpi(c)],{type:"image/jpeg"}))})};
+$("#dlPdf").onclick=e=>{if(!ready())return;busy(e.target,async()=>{await fontsReady();const g=geom(),c=canvasFor(g.W,g.H);render(c.getContext("2d"),c.width/g.W);await saveFile(base()+".pdf",pdf(await jpegWithDpi(c),c.width,c.height,g.W,g.H,g.b))})};
+$("#dlFront").onclick=e=>{if(!ready())return;busy(e.target,async()=>{await fontsReady();const g=geom();
+  const full=canvasFor(g.W,g.H);const k=full.width/g.W;render(full.getContext("2d"),k);
+  const [x,y,w,h]=g.eb?[0,0,g.W,g.H]:[g.front[0],g.b,g.pw,g.ph];
+  const c=document.createElement("canvas");c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext("2d").drawImage(full,x*k,y*k,w*k,h*k,0,0,c.width,c.height);
+  await saveFile(base()+(g.eb?"":"-vorderseite")+".jpg",new Blob([await jpegWithDpi(c)],{type:"image/jpeg"}))})};
+$("#dlTpl").onclick=e=>busy(e.target,async()=>{const g=geom(),c=canvasFor(g.W,g.H);const x=c.getContext("2d");render(x,c.width/g.W,{blank:1,guides:1});await saveFile(base()+"-vorlage.png",await blobOf(c,"image/png"))});
+
+vis();draw();
+if("serviceWorker" in navigator&&isSecureContext&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+document.fonts&&document.fonts.ready.then(draw);
+}
+</script>
+</body>
+</html>
