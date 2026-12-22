@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cover-Anpasser für Bookmundo</title>
-<meta name="claude:search" content="Ein Werkzeug im Browser, das Buchcover auf die exakten Druckmaße von Bookmundo bringt. Man wählt Einband, Format, Papier und Seitenzahl, lädt Vorder- und Rückseite oder ein fertiges Gesamtcover hoch und speichert ein druckfertiges JPG oder PDF mit Beschnitt und Buchrücken. Ähnlich einem Cover-Rechner oder Umschlag-Generator für Self-Publisher.">
+<title>Cover-Anpasser für Buch, CD &amp; Vinyl</title>
+<meta name="claude:search" content="Ein Werkzeug im Browser, das Buchcover auf die exakten Druckmaße von Bookmundo bringt. Man wählt Einband, Format, Papier und Seitenzahl, lädt Vorder- und Rückseite oder ein fertiges Gesamtcover hoch und speichert ein druckfertiges JPG oder PDF mit Beschnitt und Buchrücken. Erstellt auch CD- und Vinyl-Artwork in den Bildgrößen von elasticStage. Ähnlich einem Cover-Rechner oder Umschlag-Generator für Self-Publisher.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1240e0">
 <link rel="icon" href="icon-192.png">
@@ -77,12 +77,60 @@ footer a{color:var(--acc2)}
 </head>
 <body>
 <header><div class="in">
-<h1>Cover-Anpasser für Bookmundo</h1>
-<p>Buchcover in wenigen Klicks auf die exakten Druckmaße bringen – mit Beschnitt und Buchrücken.</p>
+<h1>Cover-Anpasser für Buch, CD &amp; Vinyl</h1>
+<p>Buchcover für Bookmundo, CD- und Vinyl-Artwork für elasticStage – in wenigen Klicks druckfertig.</p>
 </div></header>
 
 <main>
 <div id="side">
+<section class="card">
+<h2>Was möchtest du gestalten?</h2>
+<div class="seg" id="product">
+<button data-v="book" aria-pressed="true">Buch</button>
+<button data-v="cd" aria-pressed="false">CD</button>
+<button data-v="vinyl" aria-pressed="false">Vinyl</button>
+</div>
+</section>
+
+<div id="musicSide" hidden>
+<section class="card">
+<h2><span class="num">1</span><span id="mHead"></span></h2>
+<label for="mPart">Motiv</label>
+<select id="mPart"></select>
+<label for="mSize">Bildgröße</label>
+<select id="mSize"></select>
+<div class="figs" id="mFigs"></div>
+<p class="small">Bildgrößen laut elasticStage (Artwork-Seite, Stand Dez. 2026): quadratisch 2000 bis 4000 px, Querformat 4000 × 2000 bis 8000 × 4000 px, JPG oder PNG, höchstens 300 MB.</p>
+</section>
+<section class="card">
+<h2><span class="num">2</span>Dein Bild</h2>
+<div class="slot" style="margin-top:0">
+<h3><span id="mSlotName"></span> <button class="linkbtn" id="mReset">Zentrieren</button></h3>
+<div class="drop" id="mDrop" data-slot="m-cd-front"><img alt="" hidden><span></span></div>
+<label for="mZoom">Zoom</label><input type="range" id="mZoom" min="1" max="3" step="0.01" value="1">
+<label for="mFit">Wie anpassen?</label>
+<select id="mFit">
+<option value="cover">Füllen und überstehende Ränder abschneiden</option>
+<option value="blur">Ganzes Bild zeigen, Rand unscharf auffüllen</option>
+<option value="color">Ganzes Bild zeigen, Rand einfarbig</option>
+</select>
+<div id="mColorRow"><label for="mColor">Randfarbe</label><input type="color" id="mColor"></div>
+<button class="linkbtn" id="mClear">Bild entfernen</button>
+</div>
+<p class="small">Jedes Motiv behält sein eigenes Bild, solange die App offen ist.</p>
+</section>
+<section class="card">
+<h2><span class="num">3</span>Speichern</h2>
+<div class="btns">
+<button class="btn" id="mJpg">Motiv als JPG speichern</button>
+<button class="btn sec" id="mPng">Motiv als PNG speichern (verlustfrei)</button>
+<button class="btn sec" id="mTpl">Leere Vorlage mit Hilfslinien (PNG)</button>
+</div>
+<p class="small">Die Datei bei elasticStage im Reiter „Artwork“ hochladen und dort vor dem Sperren die Vorschau prüfen. Hilfslinien werden nur in der Vorlage mitgespeichert.</p>
+</section>
+</div>
+
+<div id="bookSide">
 <section class="card">
 <h2><span class="num">1</span>Dein Buch</h2>
 <label>Einband</label>
@@ -187,6 +235,7 @@ footer a{color:var(--acc2)}
 <p class="small">Bookmundo nimmt JPG, PNG oder PDF mit Beschnitt und ohne Schnittmarken, mindestens 250 dpi. Hilfslinien werden nie mitgespeichert.</p>
 </section>
 </div>
+</div>
 
 <div id="stage">
 <div class="bar">
@@ -196,13 +245,14 @@ footer a{color:var(--acc2)}
 <label><input type="checkbox" id="g-barcode" checked> Barcode-Feld</label>
 </span>
 </div>
-<div class="canvwrap"><canvas id="pv" width="800" height="560" aria-label="Vorschau des Buchcovers"></canvas></div>
+<div class="canvwrap"><canvas id="pv" width="800" height="560" aria-label="Vorschau des Covers"></canvas></div>
 <div class="legend">
 <span><i style="background:rgba(230,40,60,.45)"></i>Beschnitt (wird abgeschnitten bzw. umgeschlagen)</span>
 <span><i style="border:2px dashed #1240e0"></i>Sicherheitsabstand für Text</span>
-<span><i style="background:rgba(255,255,255,.85);border:1px solid #888"></i>Barcode-Platz freihalten</span>
+<span id="lgBarcode"><i style="background:rgba(255,255,255,.85);border:1px solid #888"></i>Barcode-Platz freihalten</span>
 </div>
-<p class="small">Tipp: Im Bild ziehen verschiebt Vorder- oder Rückseite.</p>
+<p class="small" id="mNote" hidden>Beschnitt (3 mm), Sicherheitsabstand und Mittelloch sind Richtwerte. Verbindlich ist die Vorschau bei elasticStage.</p>
+<p class="small">Tipp: Im Bild ziehen verschiebt das Motiv.</p>
 <section class="card" style="margin-top:12px"><h2 style="font-size:18px;margin:0">Prüfung</h2><ul id="checks"></ul></section>
 </div>
 </main>
@@ -214,7 +264,7 @@ footer a{color:var(--acc2)}
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const SIZES=[["Klein",135,215],["Mittel 1",155,235],["Mittel 2",170,240],["Groß 1",193,260],["A5",148,210],["A4",210,297],["Großes Viereck",200,200],["Liegend (Querformat)",210,155],["Taschenbuch",110,180],["Taschenbuch",120,190]];
 const DPI=300, MINDPI=250;
-const S={binding:"soft",size:1,paper:"cream",pages:144,mode:"parts",fit:"smart",oldSpine:"",
+const S={product:"book",mPart:"front",mSize:4000,mFit:"cover",mColor:"#000000",binding:"soft",size:1,paper:"cream",pages:144,mode:"parts",fit:"smart",oldSpine:"",
   cBack:"#1d2340",cSpine:"#1d2340",title:"",author:"",font:"Montserrat|600",tColor:"#ffffff",tSize:.55,tDir:"down",guides:true,barcode:true,
   t:{front:{z:1,ox:0,oy:0},back:{z:1,ox:0,oy:0},full:{z:1,ox:0,oy:0}}};
 const IMG={front:null,back:null,full:null};
@@ -231,6 +281,7 @@ function spine(){
   return 0;
 }
 function geom(){
+  if(S.product!=="book") return mgeom();
   const [,w,h]=SIZES[S.size];
   if(S.binding==="ebook") return {eb:1,b:0,pw:w,ph:h,s:0,W:w,H:h,front:[0,0,w,h],trim:[0,0,w,h]};
   const hard=S.binding==="hard", b=hard?17:3, pw=hard?w+4:w, ph=hard?h+4:h, s=spine();
@@ -239,6 +290,86 @@ function geom(){
     back:[0,0,b+pw,H], sp:[b+pw,0,s,H], front:[b+pw+s,0,b+pw,H],
     trim:[b,b,2*pw+s,ph],
     bc:[b+pw-10-43,b+ph-20-40,43,40]};
+}
+// ---------- CD & Vinyl (elasticStage) ----------
+// Ausgabe immer in exakten Pixeln; mm dienen nur den Hilfslinien.
+const MPARTS={front:"Vorderseite",back:"Rückseite",disc:"",wide:"Querformat (2:1)"};
+const mName=p=>p==="disc"?(S.product==="cd"?"CD-Aufdruck (rund)":"Schallplatten-Label (rund)"):MPARTS[p];
+const mKey=()=>`m-${S.product}-${S.mPart}`;
+function mgeom(){
+  const cd=S.product==="cd", disc=S.mPart==="disc", wide=S.mPart==="wide", b=3;
+  const H=(disc?(cd?120:100):(cd?120:315))+2*b, W=wide?2*H:H;
+  return {mus:1,eb:1,b,W,H,s:0,pw:W-2*b,ph:H-2*b,front:[0,0,W,H],trim:[b,b,W-2*b,H-2*b],disc,wide,hole:cd?15:7.3,
+    pxW:S.mSize*(wide?2:1),pxH:S.mSize};
+}
+const mT=()=>S.t[mKey()]||(S.t[mKey()]={z:1,ox:0,oy:0});
+function mRect(img,g,t){
+  if(S.mFit==="cover") return coverRect(img,g.front,t);
+  const s=Math.min(g.W/img.width,g.H/img.height)*t.z, dw=img.width*s, dh=img.height*s;
+  const mx=Math.abs(dw-g.W)/2,my=Math.abs(dh-g.H)/2;t.ox=Math.max(-mx,Math.min(mx,t.ox));t.oy=Math.max(-my,Math.min(my,t.oy));
+  return [g.W/2+t.ox-dw/2,g.H/2+t.oy-dh/2,dw,dh];
+}
+function mBlur(img,g){ // stark verkleinern und weich vergrößern – klappt ohne ctx.filter in jedem Browser
+  const h=24,w=Math.round(h*g.W/g.H),mk=(w,h)=>{const c=document.createElement("canvas");c.width=w;c.height=h;return c};
+  let c=mk(w*8,h*8);drawCover(c.getContext("2d"),img,[0,0,g.W,g.H],{z:1.1,ox:0,oy:0},c.width/g.W);
+  for(const f of [4,2,1,2,4,8,16]){const n=mk(w*f,h*f),x=n.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(c,0,0,n.width,n.height);c=n}
+  return c;
+}
+function mRender(ctx,k,opt,g){
+  const img=IMG[mKey()];
+  ctx.save();ctx.imageSmoothingQuality="high";ctx.fillStyle="#fff";ctx.fillRect(0,0,g.W*k,g.H*k);
+  if(!opt.blank){
+    if(img){
+      if(S.mFit==="color"){ctx.fillStyle=S.mColor;ctx.fillRect(0,0,g.W*k,g.H*k)}
+      if(S.mFit==="blur") ctx.drawImage(img.blur&&img.blurFor===g.wide?img.blur:(img.blurFor=g.wide,img.blur=mBlur(img,g)),0,0,g.W*k,g.H*k);
+      const d=mRect(img,g,mT());ctx.save();clip(ctx,k,g.front);ctx.drawImage(img,d[0]*k,d[1]*k,d[2]*k,d[3]*k);ctx.restore();
+    }else if(opt.preview) hint(ctx,k,g.front,mName(S.mPart));
+  }
+  if(opt.guides) mGuides(ctx,k,g);
+  ctx.restore();
+}
+function mGuides(ctx,k,g){
+  const u=k*g.H/200,[x,y,w,h]=g.trim,m=g.disc?3:g.H*.025,circ=(c,r)=>{c.moveTo((g.W/2+r)*k,g.H/2*k);c.arc(g.W/2*k,g.H/2*k,r*k,0,2*Math.PI)};
+  ctx.save();ctx.fillStyle="rgba(230,40,60,.42)";ctx.beginPath();ctx.rect(0,0,g.W*k,g.H*k);
+  if(g.disc){circ(ctx,w/2);circ(ctx,g.hole/2)}else ctx.rect(x*k,y*k,w*k,h*k);
+  ctx.fill("evenodd");
+  ctx.strokeStyle="#e6283c";ctx.lineWidth=Math.max(1,u*.35);ctx.beginPath();
+  if(g.disc){circ(ctx,w/2);circ(ctx,g.hole/2)}else ctx.rect(x*k,y*k,w*k,h*k);
+  ctx.stroke();
+  ctx.strokeStyle="#1240e0";ctx.setLineDash([u*1.5,u*1.5]);ctx.lineWidth=Math.max(1,u*.4);ctx.beginPath();
+  if(g.disc){circ(ctx,w/2-m);ctx.stroke();ctx.beginPath();circ(ctx,g.hole/2+m)}else ctx.rect((x+m)*k,(y+m)*k,(w-2*m)*k,(h-2*m)*k);
+  ctx.stroke();
+  if(g.wide) for(const [c,o] of [["#fff",0],["#000",u*2]]){ctx.strokeStyle=c;ctx.lineDashOffset=o;ctx.setLineDash([u*2,u*2]);ctx.beginPath();ctx.moveTo(g.W/2*k,0);ctx.lineTo(g.W/2*k,g.H*k);ctx.stroke()}
+  ctx.restore();
+}
+function mUi(g){
+  $("#dims").textContent=`${g.pxW} × ${g.pxH} px`;
+  $("#mFigs").innerHTML=`<div><b>${g.pxW} × ${g.pxH}</b><span>Pixel der fertigen Datei</span></div><div><b>${g.wide?"2 : 1":"1 : 1"}</b><span>Seitenverhältnis</span></div>`;
+  const img=IMG[mKey()],c=[];
+  if(!img) c.push(["w",`${mName(S.mPart)}: noch kein Bild gewählt.`]);
+  else{
+    const d=mRect(img,g,mT()),eff=Math.round(g.H*img.width/d[2]); // Bildpunkte des Originals auf der vollen Höhe
+    c.push(eff<2000?["w",`Zu wenig Bildpunkte: ${eff} px auf der Höhe, elasticStage verlangt mindestens 2000. Das Bild wird hochgerechnet und kann unscharf drucken.`]
+      :eff<3000?["ok",`${eff} px auf der Höhe – erlaubt. Für beste Ergebnisse empfiehlt elasticStage 3000 bis 4000.`]
+      :["ok",`${eff} px auf der Höhe – scharf genug.`]);
+    if(eff>=2000&&eff<g.pxH) c.push(["ok",`Wird auf ${g.pxH} px vergrößert. Das bringt keine zusätzliche Schärfe.`]);
+    if(S.mFit==="cover"){const cut=Math.round((1-g.W*g.H/(d[2]*d[3]))*100);if(cut>0) c.push(["ok",`${cut} % der Bildfläche werden abgeschnitten. Fehlt etwas Wichtiges, „Ganzes Bild zeigen“ wählen.`])}
+  }
+  c.push(["ok",g.disc?"Text und Wichtiges zwischen den blauen Kreisen lassen; Ecken und Mittelloch werden nicht gedruckt.":"Text und Wichtiges innerhalb der blauen Linie lassen."]);
+  if(g.wide) c.push(["ok","Querformat nur für Motive nehmen, bei denen elasticStage ein breites Bild verlangt. Die gestrichelte Linie zeigt die Mitte."]);
+  c.push(["ok","Gedruckte Farben können vom Bildschirm abweichen."]);
+  showChecks(c);
+}
+function mSync(){
+  $("#mHead").textContent=S.product==="cd"?"Deine CD":"Deine Schallplatte";
+  $("#mPart").innerHTML=Object.keys(MPARTS).map(p=>`<option value="${p}">${mName(p)}</option>`).join("");$("#mPart").value=S.mPart;
+  const f=S.mPart==="wide"?2:1;
+  $("#mSize").innerHTML=[[4000,"Maximum, empfohlen"],[3000,"empfohlen"],[2000,"Minimum"]].map(([v,t])=>`<option value="${v}">${v*f} × ${v} px (${t})</option>`).join("");$("#mSize").value=S.mSize;
+  $("#mSlotName").textContent=mName(S.mPart);$("#mFit").value=S.mFit;$("#mColor").value=S.mColor;$("#mColorRow").hidden=S.mFit!=="color";
+  $("#mZoom").value=mT().z;
+  const im=IMG[mKey()],d=$("#mDrop"),th=d.querySelector("img");d.dataset.slot=mKey();th.hidden=!im;if(im)th.src=im.src;else th.removeAttribute("src");
+  d.querySelector("span").textContent=im?`${im.fname} · ${im.width} × ${im.height} px`:"Bild antippen oder hierher ziehen (JPG, PNG)";
+  $("#mClear").hidden=!im;
 }
 const fmt=v=>v.toLocaleString("de-DE",{minimumFractionDigits:1,maximumFractionDigits:1});
 
@@ -259,6 +390,7 @@ function smartParts(g,img){
 }
 function render(ctx,k,opt={}){
   const g=geom();
+  if(g.mus) return mRender(ctx,k,opt,g);
   ctx.save();ctx.fillStyle="#fff";ctx.fillRect(0,0,g.W*k,g.H*k);
   if(!opt.blank){
     if(S.mode==="full"&&!g.eb){
@@ -340,7 +472,9 @@ function draw(){
   render(pctx,pk,{preview:1,guides:S.guides});
   ui(g);
 }
+const showChecks=c=>$("#checks").innerHTML=c.map(([k,t])=>`<li class="${k}">${t.replace(/[&<>]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[m])}</li>`).join("");
 function ui(g){
+  if(g.mus) return mUi(g);
   const px=v=>Math.round(v/25.4*DPI);
   $("#dims").textContent=`${fmt(g.W)} × ${fmt(g.H)} mm`;
   const f=g.eb?[["Format",`${g.W} × ${g.H} mm`],["Pixel (300 dpi)",`${px(g.W)} × ${px(g.H)}`]]
@@ -369,7 +503,7 @@ function ui(g){
   }
   if(!g.eb) c.push(["ok","Text und Wichtiges innerhalb der blauen Linie lassen; das Barcode-Feld auf der Rückseite frei lassen."]);
   if(S.binding==="hard") c.push(["ok","Hardcover: der rote Rand (17 mm) wird um den Karton nach innen geschlagen."]);
-  $("#checks").innerHTML=c.map(([k,t])=>`<li class="${k}">${t.replace(/[&<>]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[m])}</li>`).join("");
+  showChecks(c);
 }
 
 // ---------- controls ----------
@@ -380,16 +514,25 @@ function seg(id,key,after){
   sync();
 }
 function vis(){
+  const mus=S.product!=="book";
+  $("#musicSide").hidden=!mus;$("#bookSide").hidden=mus;$("#mNote").hidden=!mus;
+  if(mus) mSync();
   const eb=S.binding==="ebook";
   $("#paperRow").hidden=eb;$("#slot-back").hidden=eb;$("#slot-spine").hidden=eb;$("#mode").hidden=eb;
   if(eb&&S.mode==="full"){S.mode="parts";$$("#mode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v==="parts"))}
   $("#partsBox").hidden=S.mode!=="parts";$("#fullBox").hidden=S.mode!=="full";
   $("#oldSpineRow").hidden=S.fit!=="smart";
-  $("#g-barcode").parentElement.hidden=eb;
+  $("#g-barcode").parentElement.hidden=$("#lgBarcode").hidden=eb||mus;
   $("#modeHint").textContent=eb?"E-Book: nur die Vorderseite wird gebraucht.":S.mode==="parts"?"Vorderseite und Rückseite getrennt hochladen – der Rücken wird automatisch gebaut.":"Du hast schon ein komplettes Cover (z. B. für eine andere Seitenzahl)? Hier wird es passend gemacht.";
   $("#dlFront").textContent=eb?"E-Book-Cover als JPG speichern":"Nur Vorderseite als JPG (Shop, Social Media)";
   $("#dlJpg").hidden=eb;$("#dlPdf").hidden=eb;
 }
+seg("#product","product",vis);
+for(const [id,key,conv] of [["mPart","mPart",v=>v],["mSize","mSize",v=>+v],["mFit","mFit",v=>v],["mColor","mColor",v=>v]])
+  $("#"+id).addEventListener(id==="mColor"?"input":"change",e=>{S[key]=conv(e.target.value);vis();save();draw()});
+$("#mZoom").addEventListener("input",e=>{mT().z=+e.target.value;draw()});
+$("#mReset").onclick=()=>{S.t[mKey()]={z:1,ox:0,oy:0};mSync();draw()};
+$("#mClear").onclick=()=>{delete IMG[mKey()];mSync();draw()};
 seg("#binding","binding",vis);seg("#mode","mode",vis);
 const bind=(id,key,ev="input",conv=v=>v)=>{const el=$(id);el.value=S[key];el.addEventListener(ev,()=>{S[key]=conv(el.value);vis();save();draw()})};
 bind("#size","size","change",v=>+v);bind("#paper","paper","change");bind("#pages","pages","input");
@@ -415,7 +558,7 @@ inp.onchange=()=>{if(inp.files[0])load(target,inp.files[0]);inp.value=""};
 function load(slot,file){
   if(!/^image\/(jpeg|png|webp|gif|bmp)$/.test(file.type)){toast("Bitte ein JPG- oder PNG-Bild wählen.");return}
   const url=URL.createObjectURL(file), im=new Image();
-  im.onload=()=>{IMG[slot]=im;S.t[slot]={z:1,ox:0,oy:0};const z=$("#z-"+slot);if(z)z.value=1;
+  im.onload=()=>{IMG[slot]=im;im.fname=file.name;S.t[slot]={z:1,ox:0,oy:0};if(slot.startsWith("m-")){mSync();draw();return}const z=$("#z-"+slot);if(z)z.value=1;
     const d=$(`.drop[data-slot=${slot}]`);const th=d.querySelector("img");th.src=url;th.hidden=false;
     d.querySelector("span").textContent=`${file.name} · ${im.width} × ${im.height} px`;draw()};
   im.onerror=()=>toast("Dieses Bild konnte nicht geöffnet werden.");im.src=url;
@@ -432,7 +575,8 @@ let drag=null;
 pv.addEventListener("pointerdown",e=>{
   const g=geom(),r=pv.getBoundingClientRect(),x=(e.clientX-r.left)/pk;
   let slot=null;
-  if(S.mode==="full"&&!g.eb){if(IMG.full&&S.fit==="cover")slot="full"}
+  if(g.mus){if(IMG[mKey()])slot=mKey()}
+  else if(S.mode==="full"&&!g.eb){if(IMG.full&&S.fit==="cover")slot="full"}
   else if(g.eb||x>=g.front[0]){if(IMG.front)slot="front"}else if(x<g.back[2]&&IMG.back)slot="back";
   if(!slot)return;drag={slot,x:e.clientX,y:e.clientY};pv.setPointerCapture(e.pointerId);pv.style.cursor="grabbing";
 });
@@ -492,6 +636,19 @@ $("#dlFront").onclick=e=>{if(!ready())return;busy(e.target,async()=>{await fonts
   const c=document.createElement("canvas");c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext("2d").drawImage(full,x*k,y*k,w*k,h*k,0,0,c.width,c.height);
   await saveFile(base()+(g.eb?"":"-vorderseite")+".jpg",new Blob([await jpegWithDpi(c)],{type:"image/jpeg"}))})};
 $("#dlTpl").onclick=e=>busy(e.target,async()=>{const g=geom(),c=canvasFor(g.W,g.H);const x=c.getContext("2d");render(x,c.width/g.W,{blank:1,guides:1});await saveFile(base()+"-vorlage.png",await blobOf(c,"image/png"))});
+
+const mExport=(btn,type,tpl)=>busy(btn,async()=>{
+  const g=geom(),c=document.createElement("canvas");c.width=g.pxW;c.height=g.pxH;
+  const name=`${S.product}-${{front:"vorderseite",back:"rueckseite",disc:S.product==="cd"?"aufdruck":"label",wide:"querformat"}[S.mPart]}-${g.pxW}x${g.pxH}`;
+  render(c.getContext("2d"),g.pxH/g.H,tpl?{blank:1,guides:1}:{});
+  if(type==="jpg"){await saveFile(name+".jpg",new Blob([await jpegWithDpi(c)],{type:"image/jpeg"}));return}
+  const blob=await blobOf(c,"image/png");if(!blob)throw new Error("Bild ist für dieses Gerät zu groß – kleinere Bildgröße wählen.");
+  await saveFile(name+(tpl?"-vorlage":"")+".png",blob);
+});
+const mReady=()=>!!IMG[mKey()]||(toast("Bitte zuerst ein Bild wählen."),false);
+$("#mJpg").onclick=e=>{if(mReady())mExport(e.target,"jpg")};
+$("#mPng").onclick=e=>{if(mReady())mExport(e.target,"png")};
+$("#mTpl").onclick=e=>mExport(e.target,"png",1);
 
 vis();draw();
 if(!CAP&&"serviceWorker" in navigator&&isSecureContext&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(()=>{});

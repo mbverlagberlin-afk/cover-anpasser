@@ -1,6 +1,7 @@
-# Cover-Anpasser für Bookmundo
+# Cover-Anpasser für Buch, CD & Vinyl
 
 Bringt Buchcover in wenigen Klicks auf die exakten Druckmaße von Bookmundo – mit Beschnitt und Buchrücken.
+Dazu CD- und Vinyl-Artwork in den Bildgrößen von elasticStage.
 
 **Zur App:** https://mbverlagberlin-afk.github.io/cover-anpasser/
 
@@ -32,5 +33,13 @@ Die APK wird bei jeder Änderung automatisch von GitHub gebaut (`.github/workflo
 - Fertiges Gesamtcover an eine neue Seitenzahl anpassen (Rücken wird neu eingepasst)
 - Speichern als JPG (300 dpi), PDF, nur Vorderseite oder leere Vorlage mit Hilfslinien
 - Prüft die Auflösung (Bookmundo verlangt mindestens 250 dpi)
+
+### CD & Vinyl (elasticStage)
+
+- Vorderseite, Rückseite und runder CD-Aufdruck bzw. Schallplatten-Label: 2000, 3000 oder 4000 px im Quadrat
+- Querformat 2:1: 4000 × 2000 bis 8000 × 4000 px
+- Bild füllend zuschneiden oder ganz zeigen (Rand unscharf oder einfarbig)
+- Speichern als JPG, PNG oder leere Vorlage; warnt bei weniger als 2000 px
+- Beschnitt (3 mm), Sicherheitsabstand und Mittelloch sind Richtwerte – verbindlich ist die Vorschau bei elasticStage
 
 Alle Bilder bleiben auf dem eigenen Gerät – nichts wird hochgeladen.

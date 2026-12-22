@@ -1,7 +1,7 @@
 {
-  "name": "Cover-Anpasser für Bookmundo",
+  "name": "Cover-Anpasser für Buch, CD & Vinyl",
   "short_name": "Cover-Anpasser",
-  "description": "Buchcover auf die exakten Bookmundo-Druckmaße bringen.",
+  "description": "Buchcover für Bookmundo sowie CD- und Vinyl-Artwork für elasticStage druckfertig machen.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",
