@@ -36,8 +36,11 @@ Die APK wird bei jeder Änderung automatisch von GitHub gebaut (`.github/workflo
 
 ### CD & Vinyl (elasticStage)
 
-- Vorderseite, Rückseite und runder CD-Aufdruck bzw. Schallplatten-Label: 2000, 3000 oder 4000 px im Quadrat
-- Querformat 2:1: 4000 × 2000 bis 8000 × 4000 px
+- **Ordner auslesen:** Cover und Musikdateien wählen – Künstler, Album, Titel, Dauer und Songtexte kommen aus den Datei-Tags (MP3, FLAC, WAV, M4A) oder den Dateinamen
+- **Alle Bilder automatisch:** CD mit Vorderseite, Rückseite und Aufdruck; Vinyl mit Vorderseite, Rückseite, Label A/B und Innenhülle; dazu ein 12-seitiges Booklet (Doppel- oder Einzelseiten)
+- Alles zusammen als ZIP speichern; jedes Motiv lässt sich durch ein eigenes Bild ersetzen
+- Optional im Ordner: `credits.txt` für den Booklet-Text und `<Titel>.txt` für Songtexte
+- Bildgrößen: quadratisch 2000, 3000 oder 4000 px, Querformat 2:1 4000 × 2000 bis 8000 × 4000 px
 - Bild füllend zuschneiden oder ganz zeigen (Rand unscharf oder einfarbig)
 - Speichern als JPG, PNG oder leere Vorlage; warnt bei weniger als 2000 px
 - Beschnitt (3 mm), Sicherheitsabstand und Mittelloch sind Richtwerte – verbindlich ist die Vorschau bei elasticStage

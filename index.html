@@ -30,10 +30,11 @@ section.card{background:var(--zone);border-radius:10px;padding:16px;margin-botto
 section.card h2{font-size:20px;margin-bottom:12px;display:flex;gap:10px;align-items:center}
 .num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;font-size:15px;flex:none}
 label{display:block;font-size:14px;font-weight:500;margin:10px 0 4px;color:var(--mute)}
-select,input[type=number],input[type=text]{width:100%;font:16px Inter,sans-serif;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+select,textarea,input[type=number],input[type=text]{width:100%;font:16px Inter,sans-serif;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
 input[type=color]{width:52px;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:3px;flex:none}
 input[type=range]{width:100%;accent-color:var(--acc);height:32px}
 :focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+textarea{resize:vertical;line-height:1.4;font-size:15px}
 .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg)}
 .seg button{flex:1;border:0;background:none;color:var(--ink);font:500 15px Inter,sans-serif;padding:10px 6px;min-height:44px;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--acc);color:#fff}
@@ -94,7 +95,34 @@ footer a{color:var(--acc2)}
 
 <div id="musicSide" hidden>
 <section class="card">
-<h2><span class="num">1</span><span id="mHead"></span></h2>
+<h2><span class="num">1</span>Ordner auslesen</h2>
+<div class="drop" id="mFolder" data-slot="folder"><img alt="" hidden><span></span></div>
+<button class="linkbtn" id="mFiles">Stattdessen einzelne Dateien wählen</button>
+<p class="small">Nimmt das Cover und die Musikdateien aus dem Ordner. Titel, Künstler, Album und Spieldauer kommen aus den Dateien oder ihren Namen. Nichts wird hochgeladen.</p>
+<div class="row">
+<div><label for="aArtist">Künstler/in</label><input type="text" id="aArtist"></div>
+<div><label for="aAlbum">Albumtitel</label><input type="text" id="aAlbum"></div>
+</div>
+<div class="row">
+<div style="flex:0 0 90px"><label for="aYear">Jahr</label><input type="text" id="aYear" inputmode="numeric"></div>
+<div><label for="aLabel">Label / Rechte</label><input type="text" id="aLabel" placeholder="z. B. Mein Label"></div>
+</div>
+<label for="aTracks">Titelliste – ein Titel pro Zeile, Dauer nach „|“</label>
+<textarea id="aTracks" rows="7" placeholder="Erster Titel | 3:45&#10;Zweiter Titel | 4:02"></textarea>
+<div id="aSplitRow"><label for="aSplit">Seite B beginnt mit Titel Nr. (leer = automatisch)</label><input type="number" id="aSplit" min="2" inputmode="numeric"></div>
+<label for="aCredits">Text fürs Booklet (Mitwirkende, Dank)</label>
+<textarea id="aCredits" rows="3"></textarea>
+<label for="aLyrics">Songtexte fürs Booklet – vor jeden Text eine Zeile „# Titel“</label>
+<textarea id="aLyrics" rows="3"></textarea>
+<div class="row">
+<div><label for="aStyle">Hintergrund</label><select id="aStyle"><option value="blur">Cover unscharf</option><option value="dark">Dunkle Coverfarbe</option><option value="light">Hell</option></select></div>
+<div><label for="aFont">Schrift</label><select id="aFont"><option value="Montserrat|600">Montserrat</option><option value="Playfair Display|700">Playfair Display</option><option value="Merriweather|700">Merriweather</option><option value="Lora|600">Lora</option><option value="Bebas Neue|400">Bebas Neue</option></select></div>
+</div>
+</section>
+<section class="card">
+<h2><span class="num">2</span><span id="mHead"></span></h2>
+<label for="mBook">Booklet (12 Seiten)</label>
+<select id="mBook"><option value="spread">Doppelseiten (Querformat 2:1)</option><option value="single">Einzelne Seiten (Quadrat)</option><option value="none">Ohne Booklet</option></select>
 <label for="mPart">Motiv</label>
 <select id="mPart"></select>
 <label for="mSize">Bildgröße</label>
@@ -103,10 +131,11 @@ footer a{color:var(--acc2)}
 <p class="small">Bildgrößen laut elasticStage (Artwork-Seite, Stand Dez. 2026): quadratisch 2000 bis 4000 px, Querformat 4000 × 2000 bis 8000 × 4000 px, JPG oder PNG, höchstens 300 MB.</p>
 </section>
 <section class="card">
-<h2><span class="num">2</span>Dein Bild</h2>
+<h2><span class="num">3</span>Bild zu diesem Motiv</h2>
 <div class="slot" style="margin-top:0">
 <h3><span id="mSlotName"></span> <button class="linkbtn" id="mReset">Zentrieren</button></h3>
 <div class="drop" id="mDrop" data-slot="m-cd-front"><img alt="" hidden><span></span></div>
+<div id="mImgCtl">
 <label for="mZoom">Zoom</label><input type="range" id="mZoom" min="1" max="3" step="0.01" value="1">
 <label for="mFit">Wie anpassen?</label>
 <select id="mFit">
@@ -115,15 +144,17 @@ footer a{color:var(--acc2)}
 <option value="color">Ganzes Bild zeigen, Rand einfarbig</option>
 </select>
 <div id="mColorRow"><label for="mColor">Randfarbe</label><input type="color" id="mColor"></div>
+</div>
 <button class="linkbtn" id="mClear">Bild entfernen</button>
 </div>
-<p class="small">Jedes Motiv behält sein eigenes Bild, solange die App offen ist.</p>
+<p class="small">Ohne eigenes Bild wird das Motiv automatisch gestaltet. Bilder bleiben nur, solange die App offen ist.</p>
 </section>
 <section class="card">
-<h2><span class="num">3</span>Speichern</h2>
+<h2><span class="num">4</span>Speichern</h2>
 <div class="btns">
-<button class="btn" id="mJpg">Motiv als JPG speichern</button>
-<button class="btn sec" id="mPng">Motiv als PNG speichern (verlustfrei)</button>
+<button class="btn" id="mAll">Alle Bilder als ZIP speichern</button>
+<button class="btn sec" id="mJpg">Dieses Motiv als JPG speichern</button>
+<button class="btn sec" id="mPng">Dieses Motiv als PNG speichern (verlustfrei)</button>
 <button class="btn sec" id="mTpl">Leere Vorlage mit Hilfslinien (PNG)</button>
 </div>
 <p class="small">Die Datei bei elasticStage im Reiter „Artwork“ hochladen und dort vor dem Sperren die Vorschau prüfen. Hilfslinien werden nur in der Vorlage mitgespeichert.</p>
@@ -264,10 +295,11 @@ footer a{color:var(--acc2)}
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const SIZES=[["Klein",135,215],["Mittel 1",155,235],["Mittel 2",170,240],["Groß 1",193,260],["A5",148,210],["A4",210,297],["Großes Viereck",200,200],["Liegend (Querformat)",210,155],["Taschenbuch",110,180],["Taschenbuch",120,190]];
 const DPI=300, MINDPI=250;
-const S={product:"book",mPart:"front",mSize:4000,mFit:"cover",mColor:"#000000",binding:"soft",size:1,paper:"cream",pages:144,mode:"parts",fit:"smart",oldSpine:"",
+const S={product:"book",aArtist:"",aAlbum:"",aYear:"",aLabel:"",aTracks:"",aSplit:"",aCredits:"",aLyrics:"",aStyle:"blur",aFont:"Montserrat|600",mBook:"spread",mPart:"front",mSize:4000,mFit:"cover",mColor:"#000000",binding:"soft",size:1,paper:"cream",pages:144,mode:"parts",fit:"smart",oldSpine:"",
   cBack:"#1d2340",cSpine:"#1d2340",title:"",author:"",font:"Montserrat|600",tColor:"#ffffff",tSize:.55,tDir:"down",guides:true,barcode:true,
   t:{front:{z:1,ox:0,oy:0},back:{z:1,ox:0,oy:0},full:{z:1,ox:0,oy:0}}};
 const IMG={front:null,back:null,full:null};
+const canDir="webkitdirectory" in document.createElement("input")&&!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 try{Object.assign(S,JSON.parse(localStorage.getItem("bm-cover")||"{}"),{t:S.t})}catch(e){}
 const save=()=>{try{const {t,...r}=S;localStorage.setItem("bm-cover",JSON.stringify(r))}catch(e){}};
 
@@ -293,11 +325,21 @@ function geom(){
 }
 // ---------- CD & Vinyl (elasticStage) ----------
 // Ausgabe immer in exakten Pixeln; mm dienen nur den Hilfslinien.
-const MPARTS={front:"Vorderseite",back:"Rückseite",disc:"",wide:"Querformat (2:1)"};
-const mName=p=>p==="disc"?(S.product==="cd"?"CD-Aufdruck (rund)":"Schallplatten-Label (rund)"):MPARTS[p];
+const BOOK=12, AL={cover:null,info:""};
+const isDisc=p=>/^(disc|labA|labB)$/.test(p), isWide=p=>p==="wide"||p.startsWith("bs");
+const pagesOf=i=>i?[2*i,2*i+1]:[BOOK,1];
+const mParts=()=>[...(S.product==="cd"?["front","back","disc"]:["front","back","labA","labB","innerA","innerB"]),
+  ...(S.mBook==="none"?[]:S.mBook==="single"?Array.from({length:BOOK},(_,i)=>"bk"+(i+1)):Array.from({length:BOOK/2},(_,i)=>"bs"+i)),"wide"];
+const mName=p=>p.startsWith("bk")?`Booklet Seite ${p.slice(2)}`:p.startsWith("bs")?`Booklet Seiten ${pagesOf(+p.slice(2)).join(" + ")}`:
+  {front:"Vorderseite",back:"Rückseite",disc:"CD-Aufdruck (rund)",labA:"Label Seite A (rund)",labB:"Label Seite B (rund)",innerA:"Innenhülle vorne",innerB:"Innenhülle hinten",wide:"Eigenes Querformat (2:1)"}[p];
+const mFile=p=>p.startsWith("bk")?`booklet-seite-${p.slice(2).padStart(2,"0")}`:p.startsWith("bs")?`booklet-seiten-${pagesOf(+p.slice(2)).map(n=>String(n).padStart(2,"0")).join("-")}`:
+  {front:"vorderseite",back:"rueckseite",disc:"aufdruck",labA:"label-a",labB:"label-b",innerA:"innenhuelle-vorne",innerB:"innenhuelle-hinten",wide:"querformat"}[p];
 const mKey=()=>`m-${S.product}-${S.mPart}`;
+const cov=()=>IMG[`m-${S.product}-front`]||AL.cover||IMG["m-cd-front"]||IMG["m-vinyl-front"]||null;
+const mImg=()=>IMG[mKey()]||(S.mPart==="front"?cov():null);
+const mAuto=()=>!mImg()&&S.mPart!=="wide"&&!!cov();
 function mgeom(){
-  const cd=S.product==="cd", disc=S.mPart==="disc", wide=S.mPart==="wide", b=3;
+  const cd=S.product==="cd", disc=isDisc(S.mPart), wide=isWide(S.mPart), b=3;
   const H=(disc?(cd?120:100):(cd?120:315))+2*b, W=wide?2*H:H;
   return {mus:1,eb:1,b,W,H,s:0,pw:W-2*b,ph:H-2*b,front:[0,0,W,H],trim:[b,b,W-2*b,H-2*b],disc,wide,hole:cd?15:7.3,
     pxW:S.mSize*(wide?2:1),pxH:S.mSize};
@@ -315,17 +357,163 @@ function mBlur(img,g){ // stark verkleinern und weich vergrößern – klappt oh
   for(const f of [4,2,1,2,4,8,16]){const n=mk(w*f,h*f),x=n.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(c,0,0,n.width,n.height);c=n}
   return c;
 }
+function drawArt(ctx,k,img,g,t){
+  if(S.mFit==="color"){ctx.fillStyle=S.mColor;ctx.fillRect(0,0,g.W*k,g.H*k)}
+  if(S.mFit==="blur") ctx.drawImage(blurOf(img,g),0,0,g.W*k,g.H*k);
+  const d=mRect(img,g,t);ctx.save();clip(ctx,k,g.front);ctx.drawImage(img,d[0]*k,d[1]*k,d[2]*k,d[3]*k);ctx.restore();
+}
+function blurOf(img,g){const n=g.wide?"blurW":"blurQ";return img[n]||(img[n]=mBlur(img,g))}
 function mRender(ctx,k,opt,g){
-  const img=IMG[mKey()];
+  const img=mImg();
   ctx.save();ctx.imageSmoothingQuality="high";ctx.fillStyle="#fff";ctx.fillRect(0,0,g.W*k,g.H*k);
   if(!opt.blank){
-    if(img){
-      if(S.mFit==="color"){ctx.fillStyle=S.mColor;ctx.fillRect(0,0,g.W*k,g.H*k)}
-      if(S.mFit==="blur") ctx.drawImage(img.blur&&img.blurFor===g.wide?img.blur:(img.blurFor=g.wide,img.blur=mBlur(img,g)),0,0,g.W*k,g.H*k);
-      const d=mRect(img,g,mT());ctx.save();clip(ctx,k,g.front);ctx.drawImage(img,d[0]*k,d[1]*k,d[2]*k,d[3]*k);ctx.restore();
-    }else if(opt.preview) hint(ctx,k,g.front,mName(S.mPart));
+    if(img) drawArt(ctx,k,img,g,mT());
+    else if(mAuto()) autoPart(ctx,g,k);
+    else if(opt.preview) hint(ctx,k,g.front,mName(S.mPart));
   }
   if(opt.guides) mGuides(ctx,k,g);
+  ctx.restore();
+}
+
+// ---------- Automatische Motive ----------
+const secs=d=>{const m=String(d||"").trim().match(/^(?:(\d+):)?(\d+):(\d\d)$/);return m?(+m[1]||0)*3600+ +m[2]*60+ +m[3]:0};
+const mmss=n=>`${Math.floor(n/60)}:${String(Math.floor(n%60)).padStart(2,"0")}`;
+function tracks(){
+  return S.aTracks.split("\n").map(l=>l.trim()).filter(Boolean).map((l,i)=>{const j=l.lastIndexOf("|");return {n:i+1,t:(j<0?l:l.slice(0,j)).trim(),d:j<0?"":l.slice(j+1).trim()}});
+}
+function sides(){
+  const t=tracks();let at=+S.aSplit-1;
+  if(!(at>0&&at<t.length)){ // Hälfte der Spielzeit, ohne Dauern Hälfte der Titel
+    const w=t.map(x=>secs(x.d)),all=w.every(Boolean),sum=w.reduce((a,b)=>a+b,0);at=Math.ceil(t.length/2);
+    if(all&&t.length>1){let a=0,best=1/0;for(let i=1;i<t.length;i++){a+=w[i-1];const df=Math.abs(sum-2*a);if(df<best){best=df;at=i}}}
+  }
+  return [t.slice(0,at),t.slice(at)];
+}
+function lyricBlocks(){
+  const out=[];let cur=null;
+  for(const l of S.aLyrics.replace(/\r/g,"").split("\n")){const m=l.match(/^#\s*(.+)/);if(m)out.push(cur={t:m[1].trim(),l:[]});else if(cur||l.trim()){if(!cur)out.push(cur={t:"",l:[]});cur.l.push(l.trim())}}
+  for(const b of out){while(b.l.length&&!b.l[b.l.length-1])b.l.pop();while(b.l.length&&!b.l[0])b.l.shift()}
+  return out.filter(b=>b.l.length);
+}
+function palette(img){
+  if(img.pal) return img.pal;
+  const c=document.createElement("canvas");c.width=c.height=32;const x=c.getContext("2d");x.drawImage(img,0,0,32,32);
+  const d=x.getImageData(0,0,32,32).data,bin=Array.from({length:18},()=>[0,0]);
+  for(let i=0;i<d.length;i+=4){const [r,g,b]=[d[i]/255,d[i+1]/255,d[i+2]/255],mx=Math.max(r,g,b),mn=Math.min(r,g,b),df=mx-mn;if(df<.08)continue;
+    const h=(mx===r?((g-b)/df+6)%6:mx===g?(b-r)/df+2:(r-g)/df+4)*60,q=bin[Math.min(17,Math.floor(h/20))];q[0]+=df;q[1]+=h*df}
+  const best=bin.slice().sort((a,b)=>b[0]-a[0])[0];
+  return img.pal=best[0]>8?{h:Math.round(best[1]/best[0]),s:60}:{h:0,s:0};
+}
+function look(){
+  const p=palette(cov()),light=S.aStyle==="light";
+  return {light,ink:light?`hsl(${p.h} ${p.s*.5}% 14%)`:"#fff",soft:light?`hsl(${p.h} ${p.s*.3}% 32%)`:"rgba(255,255,255,.8)",
+    acc:light?`hsl(${p.h} ${p.s}% 32%)`:`hsl(${p.h} ${p.s*1.2}% 78%)`,bg:light?`hsl(${p.h} ${p.s*.5}% 95%)`:`hsl(${p.h} ${p.s*.7}% 13%)`};
+}
+const hf=(ctx,z)=>{const [f,w]=S.aFont.split("|");ctx.font=`${w} ${z}px "${f}",sans-serif`};
+const bf=(ctx,z)=>ctx.font=`500 ${z}px Inter,sans-serif`;
+function bgFill(ctx,s){
+  const c=look();ctx.fillStyle=c.bg;ctx.fillRect(0,0,s,s);
+  if(S.aStyle==="blur"){ctx.drawImage(blurOf(cov(),{W:1,H:1}),0,0,s,s);ctx.fillStyle="rgba(0,0,0,.6)";ctx.fillRect(0,0,s,s)}
+}
+function wrap(ctx,txt,w){
+  const out=[];for(const para of String(txt).split("\n")){let l="";for(const word of para.split(/\s+/)){const n=l?l+" "+word:word;if(l&&ctx.measureText(n).width>w){out.push(l);l=word}else l=n}out.push(l)}return out;
+}
+// Überschrift: bricht um und verkleinert, bis sie in Breite und Zeilenzahl passt. Gibt die Unterkante zurück.
+function head(ctx,txt,x,y,w,z,lines,color,align="left"){
+  if(!txt) return y;
+  let ls;for(;;z*=.94){hf(ctx,z);ls=wrap(ctx,txt,w);if(z<4||ls.length<=lines&&ls.every(l=>ctx.measureText(l).width<=w))break}
+  ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline="top";ls.forEach((l,i)=>ctx.fillText(l,x,y+i*z*1.12));return y+ls.length*z*1.12;
+}
+function line(ctx,txt,x,y,w,z,color,align="left",base="alphabetic"){
+  if(!txt) return;bf(ctx,z);while(ctx.measureText(txt).width>w&&z>3){z*=.95;bf(ctx,z)}
+  ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline=base;ctx.fillText(txt,x,y);
+}
+function list(ctx,tr,x,y,w,h,zMax,c,pre=""){
+  if(!tr.length) return;
+  const z=Math.min(zMax,h/tr.length/1.75),st=z*1.75,nw=z*(pre?2.3:1.9);
+  tr.forEach((t,i)=>{const yy=y+st*(i+.65);line(ctx,pre?pre+(i+1):String(t.n),x,yy,nw,z,c.acc);
+    const tw=w-nw-(t.d?z*3.2:0);bf(ctx,z);
+    if(ctx.measureText(t.t).width<=tw*1.2) line(ctx,t.t,x+nw,yy,tw,z,c.ink);
+    else{let q=z*.78,ls;for(;;q*=.95){bf(ctx,q);ls=wrap(ctx,t.t,tw);if(ls.length<=2||q<3)break} // lange Titel zweizeilig statt winzig
+      ls.forEach((l,j)=>line(ctx,l,x+nw,yy+(j-(ls.length-1)/2)*q*1.08-(ls.length>1?(z-q)*.35:0),tw,q,c.ink))}
+line(ctx,t.d,x+w,yy,z*3,z*.9,c.soft,"right")});
+}
+const rights=()=>[S.aYear&&"© "+S.aYear,S.aLabel].filter(Boolean).join(" ");
+function tracklist(ctx,s,y,bottom,m=.1){
+  const c=look();
+  if(S.product==="vinyl"){const [a,b]=sides(),w=s*(.5-m-.025),z=s*.026;
+    [[a,"A",s*m],[b,"B",s*.525]].forEach(([t,n,x])=>{if(!t.length)return;head(ctx,"Seite "+n,x,y,w,s*.032,1,c.acc);list(ctx,t,x,y+s*.055,w,bottom-y-s*.055,z,c,n)});
+  }else list(ctx,tracks(),s*m,y,s*(1-2*m),bottom-y,s*.036,c);
+}
+function detail(ctx,s,i){ // Ausschnitt aus dem Cover, getönt
+  const im=cov(),q=Math.min(im.width,im.height)/1.35,fx=[0,1,.5,0,1,.5][i%6],fy=[0,1,0,1,0,1][i%6];
+  ctx.drawImage(im,(im.width-q)*fx,(im.height-q)*fy,q,q,0,0,s,s);
+}
+let lyrCut=0,lyrCache={};
+function lyricPages(ctx,s,pages){
+  const key=[S.aLyrics,S.aFont,Math.round(s),pages].join("\u0001");if(lyrCache.key===key)return lyrCache.v;
+  const bl=lyricBlocks(),cw=s*.385,chf=.8;let res;
+  for(let z=.026;;z-=.001){
+    const zz=z*s,lh=zz*1.4,cols=[[]];let y=0;const maxY=chf*s;
+    const add=(o,h)=>{if(y+h>maxY){cols.push([]);y=0}cols[cols.length-1].push({...o,y});y+=h};
+    bl.forEach((b,i)=>{if(y>0)y+=lh*1.2;if(b.t){hf(ctx,zz*1.25);const hs=wrap(ctx,b.t,cw);if(y+hs.length*lh*1.3+lh*2>maxY){cols.push([]);y=0}hs.forEach(t=>add({t,h:1},lh*1.3));y+=lh*.2}
+      bf(ctx,zz);b.l.forEach(l=>{if(!l){y+=lh*.6;return}wrap(ctx,l,cw).forEach(t=>add({t},lh))})});
+    res={cols,z};if(cols.length<=pages*2||z<=.0161)break;
+  }
+  lyrCut=Math.max(0,res.cols.length-pages*2);lyrCache={key,v:res};return res;
+}
+function bookPage(ctx,n,s){
+  const c=look(),tr=tracks(),m=s*.1,w=s-2*m;
+  ctx.save();ctx.beginPath();ctx.rect(0,0,s,s);ctx.clip();
+  if(n===1){const H=(S.product==="cd"?120:315)+6;const t=S.t[`m-${S.product}-front`]||{z:1,ox:0,oy:0};drawArt(ctx,s/H,cov(),{W:H,H,front:[0,0,H,H]},t)}
+  else if(n===2){bgFill(ctx,s);const y=head(ctx,S.aAlbum,s/2,s*.38,w,s*.1,3,c.ink,"center");head(ctx,S.aArtist,s/2,y+s*.03,w,s*.045,2,c.acc,"center")}
+  else if(n===3){bgFill(ctx,s);const y=head(ctx,"Titel",m,s*.1,w,s*.06,1,c.ink);tracklist(ctx,s,y+s*.03,s*.9)}
+  else if(n<=9){
+    const i=n-4;
+    if(lyricBlocks().length){
+      const L=lyricPages(ctx,s,6),a=L.cols[i*2],b=L.cols[i*2+1];
+      if(!a) detail(ctx,s,i);
+      else{bgFill(ctx,s);[a,b].forEach((col,j)=>(col||[]).forEach(o=>{o.h?hf(ctx,L.z*s*1.25):bf(ctx,L.z*s);ctx.fillStyle=o.h?c.acc:c.ink;ctx.textAlign="left";ctx.textBaseline="top";ctx.fillText(o.t,m+j*s*.415,m+o.y)}))}
+    }else{ // ohne Songtexte: Titel über sechs Seiten verteilt
+      const per=Math.max(1,Math.ceil(tr.length/6)),t=tr.slice(i*per,(i+1)*per);
+      detail(ctx,s,i);
+      if(t.length){const g=ctx.createLinearGradient(0,s*.25,0,s);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(.5,"rgba(0,0,0,.62)");g.addColorStop(1,"rgba(0,0,0,.85)");ctx.fillStyle=g;ctx.fillRect(0,0,s,s);
+        const hh=Math.min(s*.17,s*.45/t.length);t.forEach((x,j)=>{const y=s*.9-(t.length-j)*hh;line(ctx,String(x.n).padStart(2,"0")+(x.d?"  ·  "+x.d:""),m,y,w,hh*.2,"rgba(255,255,255,.85)","left","top");head(ctx,x.t,m,y+hh*.28,w,hh*.42,1,"#fff")})}
+    }
+  }
+  else if(n===10&&S.aCredits.trim()){
+    bgFill(ctx,s);const y0=s*.1;let z=s*.03,ls;for(;;z*=.95){bf(ctx,z);ls=wrap(ctx,S.aCredits.trim(),w);if(ls.length*z*1.45<=s*.8||z<3)break}
+    ctx.fillStyle=c.ink;ctx.textAlign="left";ctx.textBaseline="top";ls.forEach((l,i)=>ctx.fillText(l,m,y0+i*z*1.45));
+  }
+  else if(n<BOOK) detail(ctx,s,n);
+  else{bgFill(ctx,s);const y=head(ctx,S.aArtist,s/2,s*.44,w,s*.055,2,c.ink,"center");head(ctx,S.aAlbum,s/2,y+s*.015,w,s*.032,2,c.acc,"center");line(ctx,rights(),s/2,s*.9,w,s*.02,c.soft,"center")}
+  ctx.restore();
+}
+function autoPart(ctx,g,k){
+  const p=S.mPart,s=g.H*k,c=look(),m=s*.1,w=s-2*m;
+  ctx.save();
+  if(p.startsWith("bk")) bookPage(ctx,+p.slice(2),s);
+  else if(p.startsWith("bs")) pagesOf(+p.slice(2)).forEach((n,i)=>{ctx.save();ctx.translate(i*s,0);bookPage(ctx,n,s);ctx.restore()});
+  else if(p==="back"){
+    bgFill(ctx,s);let y=head(ctx,S.aArtist,m,s*.09,w,s*.034,1,c.acc);y=head(ctx,S.aAlbum,m,y+s*.008,w,s*.075,2,c.ink);
+    tracklist(ctx,s,y+s*.035,s*.78);line(ctx,rights(),m,s*.905,s*.5,s*.018,c.soft); // unten rechts bleibt Platz für einen Barcode
+  }
+  else if(p==="innerA"){bgFill(ctx,s);const q=s*.56,im=cov(),f=Math.min(q/im.width,q/im.height),iw=im.width*f,ih=im.height*f;ctx.drawImage(im,(s-iw)/2,s*.12+(q-ih)/2,iw,ih);
+    const y=head(ctx,S.aAlbum,s/2,s*.73,w,s*.055,2,c.ink,"center");head(ctx,S.aArtist,s/2,y+s*.01,w,s*.032,1,c.acc,"center")}
+  else if(p==="innerB"){bgFill(ctx,s);const cr=S.aCredits.trim(),y=head(ctx,S.aAlbum,m,s*.1,w,s*.055,1,c.ink);tracklist(ctx,s,y+s*.03,cr?s*.6:s*.86);
+    if(cr){let z=s*.019,ls;for(;;z*=.95){bf(ctx,z);ls=wrap(ctx,cr,w);if(ls.length*z*1.4<=s*.24||z<3)break}ctx.fillStyle=c.soft;ctx.textAlign="left";ctx.textBaseline="top";ls.forEach((l,i)=>ctx.fillText(l,m,s*.65+i*z*1.4))}}
+  else{ // runde Motive: Text ober- und unterhalb des Mittellochs, Breite folgt dem Kreis
+    bgFill(ctx,s);const R=g.trim[2]/2*k,M=s/2,ch=y=>1.8*Math.sqrt(Math.max(0,(R*.92)**2-y*y));
+    if(p==="disc"){
+      head(ctx,S.aArtist,M,M-R*.76,ch(R*.76),R*.09,1,c.acc,"center");head(ctx,S.aAlbum,M,M-R*.63,ch(R*.63),R*.12,2,c.ink,"center");
+      line(ctx,rights(),M,M+R*.66,ch(R*.66),R*.05,c.soft,"center");
+    }else{
+      const sd=p==="labA"?0:1,t=sides()[sd];
+      head(ctx,S.aArtist,M,M-R*.74,ch(R*.74),R*.085,1,c.acc,"center");head(ctx,S.aAlbum,M,M-R*.62,ch(R*.62),R*.13,2,c.ink,"center");
+      line(ctx,"Seite "+"AB"[sd],M-R*.5,M,R*.5,R*.09,c.ink,"center","middle");line(ctx,"33⅓ RPM",M+R*.5,M,R*.5,R*.06,c.soft,"center","middle");
+      const h=R*.48,lw=ch(R*.68)*.95;list(ctx,t,M-lw/2,M+R*.2,lw,h,R*.062,c,"AB"[sd]);line(ctx,rights(),M,M+R*.8,ch(R*.8),R*.04,c.soft,"center");
+    }
+  }
   ctx.restore();
 }
 function mGuides(ctx,k,g){
@@ -345,8 +533,9 @@ function mGuides(ctx,k,g){
 function mUi(g){
   $("#dims").textContent=`${g.pxW} × ${g.pxH} px`;
   $("#mFigs").innerHTML=`<div><b>${g.pxW} × ${g.pxH}</b><span>Pixel der fertigen Datei</span></div><div><b>${g.wide?"2 : 1":"1 : 1"}</b><span>Seitenverhältnis</span></div>`;
-  const img=IMG[mKey()],c=[];
-  if(!img) c.push(["w",`${mName(S.mPart)}: noch kein Bild gewählt.`]);
+  const img=mImg(),c=[];
+  if(mAuto()) mAutoChecks(c);
+  else if(!img) c.push(["w",`${mName(S.mPart)}: noch kein Bild gewählt.`]);
   else{
     const d=mRect(img,g,mT()),eff=Math.round(g.H*img.width/d[2]); // Bildpunkte des Originals auf der vollen Höhe
     c.push(eff<2000?["w",`Zu wenig Bildpunkte: ${eff} px auf der Höhe, elasticStage verlangt mindestens 2000. Das Bild wird hochgerechnet und kann unscharf drucken.`]
@@ -360,16 +549,32 @@ function mUi(g){
   c.push(["ok","Gedruckte Farben können vom Bildschirm abweichen."]);
   showChecks(c);
 }
+function mAutoChecks(c){
+  const im=cov(),t=tracks(),q=Math.min(im.width,im.height);
+  c.push(["ok","Automatisch aus Cover und Texten erstellt. Ein eigenes Bild ersetzt es."]);
+  if(q<2000) c.push(["w",`Das Cover hat nur ${im.width} × ${im.height} px. Unter 2000 px können Bildflächen unscharf drucken.`]);
+  if(!t.length) c.push(["w","Die Titelliste ist leer."]);
+  if(!S.aArtist||!S.aAlbum) c.push(["w","Künstler/in oder Albumtitel fehlt noch."]);
+  if(S.product==="cd"&&t.length>12) c.push(["w",`${t.length} Titel: Die automatische Titelliste von elasticStage fasst bei CDs nur 12. Das betrifft nur deren Layout, nicht deine eigenen Bilder.`]);
+  if(S.product==="vinyl"){const [a,b]=sides();c.push(["ok",`Seite A: ${a.length} Titel, Seite B: ${b.length} Titel. Die Aufteilung muss zu deinen Tracks bei elasticStage passen.`])}
+  if(/^b[ks]/.test(S.mPart)&&lyricBlocks().length&&lyrCut) c.push(["w","Die Songtexte sind zu lang für 6 Booklet-Seiten. Das Ende fehlt – bitte kürzen."]);
+  if(S.mPart==="back") c.push(["ok","Unten rechts bleibt Platz für einen Barcode. Ob und wo elasticStage ihn druckt, zeigt deren Vorschau."]);
+}
 function mSync(){
+  const ps=mParts();if(!ps.includes(S.mPart))S.mPart=S.mPart==="disc"?"labA":/^lab/.test(S.mPart)&&S.product==="cd"?"disc":"front";
+  for(const id of ["aArtist","aAlbum","aYear","aLabel","aTracks","aSplit","aCredits","aLyrics","aStyle","aFont","mBook"]){const e=$("#"+id);if(document.activeElement!==e||e.tagName==="SELECT")e.value=S[id]}
+  $("#aSplitRow").hidden=S.product!=="vinyl";
+  const fd=$("#mFolder"),fi=fd.querySelector("img");fi.hidden=!AL.cover;if(AL.cover)fi.src=AL.cover.src;
+  fd.querySelector("span").textContent=AL.info||(canDir?"Ordner antippen oder hierher ziehen (Cover + Musik)":"Cover und Musikdateien auswählen");$("#mFiles").hidden=!canDir;
   $("#mHead").textContent=S.product==="cd"?"Deine CD":"Deine Schallplatte";
-  $("#mPart").innerHTML=Object.keys(MPARTS).map(p=>`<option value="${p}">${mName(p)}</option>`).join("");$("#mPart").value=S.mPart;
-  const f=S.mPart==="wide"?2:1;
+  $("#mPart").innerHTML=ps.map(p=>`<option value="${p}">${mName(p)}</option>`).join("");$("#mPart").value=S.mPart;
+  const f=isWide(S.mPart)?2:1;
   $("#mSize").innerHTML=[[4000,"Maximum, empfohlen"],[3000,"empfohlen"],[2000,"Minimum"]].map(([v,t])=>`<option value="${v}">${v*f} × ${v} px (${t})</option>`).join("");$("#mSize").value=S.mSize;
   $("#mSlotName").textContent=mName(S.mPart);$("#mFit").value=S.mFit;$("#mColor").value=S.mColor;$("#mColorRow").hidden=S.mFit!=="color";
   $("#mZoom").value=mT().z;
-  const im=IMG[mKey()],d=$("#mDrop"),th=d.querySelector("img");d.dataset.slot=mKey();th.hidden=!im;if(im)th.src=im.src;else th.removeAttribute("src");
-  d.querySelector("span").textContent=im?`${im.fname} · ${im.width} × ${im.height} px`:"Bild antippen oder hierher ziehen (JPG, PNG)";
-  $("#mClear").hidden=!im;
+  const im=mImg(),auto=mAuto(),d=$("#mDrop"),th=d.querySelector("img");d.dataset.slot=mKey();th.hidden=!im;if(im)th.src=im.src;else th.removeAttribute("src");
+  d.querySelector("span").textContent=im?`${im.fname} · ${im.width} × ${im.height} px`:auto?"Automatisch erstellt – antippen, um ein eigenes Bild zu nehmen":"Bild antippen oder hierher ziehen (JPG, PNG)";
+  $("#mClear").hidden=!IMG[mKey()];$("#mImgCtl").hidden=$("#mReset").hidden=auto;
 }
 const fmt=v=>v.toLocaleString("de-DE",{minimumFractionDigits:1,maximumFractionDigits:1});
 
@@ -575,7 +780,7 @@ let drag=null;
 pv.addEventListener("pointerdown",e=>{
   const g=geom(),r=pv.getBoundingClientRect(),x=(e.clientX-r.left)/pk;
   let slot=null;
-  if(g.mus){if(IMG[mKey()])slot=mKey()}
+  if(g.mus){if(mImg()){mT();slot=mKey()}}
   else if(S.mode==="full"&&!g.eb){if(IMG.full&&S.fit==="cover")slot="full"}
   else if(g.eb||x>=g.front[0]){if(IMG.front)slot="front"}else if(x<g.back[2]&&IMG.back)slot="back";
   if(!slot)return;drag={slot,x:e.clientX,y:e.clientY};pv.setPointerCapture(e.pointerId);pv.style.cursor="grabbing";
@@ -637,20 +842,162 @@ $("#dlFront").onclick=e=>{if(!ready())return;busy(e.target,async()=>{await fonts
   await saveFile(base()+(g.eb?"":"-vorderseite")+".jpg",new Blob([await jpegWithDpi(c)],{type:"image/jpeg"}))})};
 $("#dlTpl").onclick=e=>busy(e.target,async()=>{const g=geom(),c=canvasFor(g.W,g.H);const x=c.getContext("2d");render(x,c.width/g.W,{blank:1,guides:1});await saveFile(base()+"-vorlage.png",await blobOf(c,"image/png"))});
 
+const mFonts=()=>Promise.all([S.aFont.split("|").reverse(),["500","Inter"]].map(([w,f])=>document.fonts.load(`${w} 40px "${f}"`).catch(()=>{})));
 const mExport=(btn,type,tpl)=>busy(btn,async()=>{
+  await mFonts();
   const g=geom(),c=document.createElement("canvas");c.width=g.pxW;c.height=g.pxH;
-  const name=`${S.product}-${{front:"vorderseite",back:"rueckseite",disc:S.product==="cd"?"aufdruck":"label",wide:"querformat"}[S.mPart]}-${g.pxW}x${g.pxH}`;
+  const name=`${S.product}-${mFile(S.mPart)}-${g.pxW}x${g.pxH}`;
   render(c.getContext("2d"),g.pxH/g.H,tpl?{blank:1,guides:1}:{});
   if(type==="jpg"){await saveFile(name+".jpg",new Blob([await jpegWithDpi(c)],{type:"image/jpeg"}));return}
   const blob=await blobOf(c,"image/png");if(!blob)throw new Error("Bild ist für dieses Gerät zu groß – kleinere Bildgröße wählen.");
   await saveFile(name+(tpl?"-vorlage":"")+".png",blob);
 });
-const mReady=()=>!!IMG[mKey()]||(toast("Bitte zuerst ein Bild wählen."),false);
+const mReady=()=>!!mImg()||mAuto()||(toast("Bitte zuerst ein Bild wählen."),false);
 $("#mJpg").onclick=e=>{if(mReady())mExport(e.target,"jpg")};
 $("#mPng").onclick=e=>{if(mReady())mExport(e.target,"png")};
 $("#mTpl").onclick=e=>mExport(e.target,"png",1);
 
-vis();draw();
+// ZIP ohne Kompression (JPGs sind schon komprimiert)
+const CRC=Array.from({length:256},(_,n)=>{for(let i=0;i<8;i++)n=n&1?n>>>1^0xEDB88320:n>>>1;return n>>>0});
+function zip(files){
+  const enc=new TextEncoder(),out=[],dir=[];let off=0;
+  const d=new Date(),dt=(d.getFullYear()-1980)<<25|(d.getMonth()+1)<<21|d.getDate()<<16|d.getHours()<<11|d.getMinutes()<<5|d.getSeconds()>>1;
+  const hdr=(n,f)=>{const v=new DataView(new ArrayBuffer(n));f(v);return new Uint8Array(v.buffer)};
+  for(const [name,data] of files){
+    let c=~0;for(let i=0;i<data.length;i++)c=CRC[(c^data[i])&255]^c>>>8;c=~c>>>0;const nm=enc.encode(name),at=off;
+    const com=(v,o)=>{v.setUint16(o,20,true);v.setUint16(o+2,0x800,true);v.setUint32(o+6,dt>>>0,true);v.setUint32(o+10,c,true);v.setUint32(o+14,data.length,true);v.setUint32(o+18,data.length,true);v.setUint16(o+22,nm.length,true)};
+    out.push(hdr(30,v=>{v.setUint32(0,0x04034b50,true);com(v,4)}),nm,data);off+=30+nm.length+data.length;
+    dir.push(hdr(46,v=>{v.setUint32(0,0x02014b50,true);v.setUint16(4,20,true);com(v,6);v.setUint32(42,at,true)}),nm);
+  }
+  const ds=dir.reduce((a,b)=>a+b.length,0);
+  return new Blob([...out,...dir,hdr(22,v=>{v.setUint32(0,0x06054b50,true);v.setUint16(8,files.length,true);v.setUint16(10,files.length,true);v.setUint32(12,ds,true);v.setUint32(16,off,true)})],{type:"application/zip"});
+}
+$("#mAll").onclick=e=>{
+  if(!cov()){toast("Bitte zuerst einen Ordner oder ein Cover wählen.");return}
+  const btn=e.target;busy(btn,async()=>{
+    await mFonts();const files=[],ps=mParts().filter(p=>p!=="wide"||IMG[`m-${S.product}-wide`]);
+    for(const [i,p] of ps.entries()){
+      btn.textContent=`Bild ${i+1} von ${ps.length} …`;await new Promise(r=>setTimeout(r,20));
+      const keep=S.mPart,c=document.createElement("canvas");let g;
+      try{S.mPart=p;g=geom();c.width=g.pxW;c.height=g.pxH;render(c.getContext("2d"),g.pxH/g.H)}finally{S.mPart=keep}
+      files.push([`${String(i+1).padStart(2,"0")}-${mFile(p)}-${g.pxW}x${g.pxH}.jpg`,await jpegWithDpi(c)]);c.width=c.height=1;
+    }
+    const nm=[S.aArtist,S.aAlbum].filter(Boolean).join(" - ").replace(/[\\/:*?"<>|]+/g,"_")||"artwork";
+    await saveFile(`${nm} - ${S.product==="cd"?"CD":"Vinyl"}.zip`,zip(files));
+  });
+};
+
+// ---------- Ordner auslesen ----------
+const AUD=/\.(mp3|wav|flac|m4a|aac|ogg|opus|aiff?|wma)$/i,PIC=/\.(jpe?g|png|webp)$/i,TXT=/\.(txt|lrc)$/i;
+const u32=(b,o)=>(b[o]<<24|b[o+1]<<16|b[o+2]<<8|b[o+3])>>>0, asc=(b,o,n)=>String.fromCharCode(...b.subarray(o,o+n));
+const bytes=async(f,a,n)=>new Uint8Array(await f.slice(a,a+n).arrayBuffer());
+const dec=(b,e)=>{const n=e===1?(b[0]===0xFE&&b[1]===0xFF?"utf-16be":"utf-16le"):e===2?"utf-16be":e===3?"utf-8":"windows-1252";return new TextDecoder(n).decode(b).replace(/^\uFEFF/,"")};
+const cutZ=(b,o,e)=>{const w=e===1||e===2;for(let i=o;i<b.length;i+=w?2:1)if(!b[i]&&(!w||!b[i+1]))return [i,i+(w?2:1)];return [b.length,b.length]};
+function id3(b){
+  const T={},ver=b[3],syn=o=>b[o]<<21|b[o+1]<<14|b[o+2]<<7|b[o+3];if(asc(b,0,3)!=="ID3")return T;
+  const end=Math.min(b.length,10+syn(6)),v2=ver===2;let o=10;if(b[5]&64&&!v2)o+=ver===4?syn(10):u32(b,10)+4;
+  while(o+(v2?6:10)<=end){
+    const id=asc(b,o,v2?3:4);if(!/^[A-Z0-9]+$/.test(id))break;
+    const n=v2?b[o+3]<<16|b[o+4]<<8|b[o+5]:ver===4?syn(o+4):u32(b,o+4);o+=v2?6:10;if(!n||o+n>end)break;
+    const d=b.subarray(o,o+n),e=d[0];o+=n;
+    const key={TIT2:"title",TT2:"title",TPE1:"artist",TP1:"artist",TPE2:"albumartist",TP2:"albumartist",TALB:"album",TAL:"album",TRCK:"track",TRK:"track",TPOS:"disc",TPA:"disc",TYER:"year",TYE:"year",TDRC:"year",TPUB:"label",TPB:"label"}[id];
+    if(key) T[key]=dec(d.subarray(1),e).split("\0").filter(Boolean).join(", ").trim();
+    else if(id==="USLT"||id==="ULT"){const [,s]=cutZ(d,4,e);T.lyrics=dec(d.subarray(s),e).replace(/\0/g,"")}
+    else if(id==="APIC"||id==="PIC"){let s=5;if(id==="APIC")s=cutZ(d,1,0)[1]+1;s=cutZ(d,s,e)[1];T.pic=new Blob([d.slice(s)])}
+  }
+  return T;
+}
+async function tags(f){
+  const h=await bytes(f,0,16),m=asc(h,0,4),T={};
+  if(m.startsWith("ID3")) return id3(await bytes(f,0,Math.min(32e6,10+(h[6]<<21|h[7]<<14|h[8]<<7|h[9]))));
+  if(m==="fLaC"){
+    for(let o=4,last=0;!last&&o<f.size;){
+      const q=await bytes(f,o,4),n=q[1]<<16|q[2]<<8|q[3],t=q[0]&127;last=q[0]>>7;o+=4;
+      if(t===4||t===6){const b=await bytes(f,o,n),v=new DataView(b.buffer);
+        if(t===4){let i=4+v.getUint32(0,true),c=v.getUint32(i,true);i+=4;while(c--){const l=v.getUint32(i,true),x=dec(b.subarray(i+4,i+4+l),3),j=x.indexOf("=");i+=4+l;
+          const k={TITLE:"title",ARTIST:"artist",ALBUMARTIST:"albumartist",ALBUM:"album",TRACKNUMBER:"track",DISCNUMBER:"disc",DATE:"year",YEAR:"year",LYRICS:"lyrics",UNSYNCEDLYRICS:"lyrics",LABEL:"label",ORGANIZATION:"label"}[x.slice(0,j).toUpperCase()];if(k&&!T[k])T[k]=x.slice(j+1).trim()}}
+        else{let i=4;i+=4+u32(b,i);i+=4+u32(b,i);i+=16;T.pic=new Blob([b.slice(i+4,i+4+u32(b,i))])}}
+      o+=n;
+    }
+  }else if(m==="RIFF"){
+    for(let o=12;o+8<=f.size;){const q=await bytes(f,o,8),n=new DataView(q.buffer).getUint32(4,true),t=asc(q,0,4);
+      if(/^id3 $/i.test(t)) Object.assign(T,id3(await bytes(f,o+8,Math.min(n,32e6))));
+      else if(t==="LIST"&&n<1e6){const b=await bytes(f,o+8,n),v=new DataView(b.buffer);if(asc(b,0,4)==="INFO")for(let i=4;i+8<=b.length;){const l=v.getUint32(i+4,true),k={INAM:"title",IART:"artist",IPRD:"album",ICRD:"year",ITRK:"track",IPRT:"track"}[asc(b,i,4)];if(k&&!T[k])T[k]=dec(b.subarray(i+8,i+8+l),0).replace(/\0/g,"").trim();i+=8+l+l%2}}
+      o+=8+n+n%2}
+  }else if(asc(h,4,4)==="ftyp"){
+    let moov;for(let o=0;o+8<=f.size;){const q=await bytes(f,o,16);let n=u32(q,0);if(n===1)n=u32(q,8)*2**32+u32(q,12);if(asc(q,4,4)==="moov"){moov=await bytes(f,o,Math.min(n||f.size,64e6));break}if(n<8)break;o+=n}
+    const kid=(b,name,skip=8)=>{for(let o=skip;o+8<=b.length;){const n=u32(b,o);if(n<8)break;if(asc(b,o+4,4)===name)return b.subarray(o,o+n);o+=n}};
+    const ud=moov&&kid(moov,"udta"),me=ud&&kid(ud,"meta"),il=me&&kid(me,"ilst",12);
+    if(il) for(let o=8;o+8<=il.length;){const n=u32(il,o);if(n<8)break;const id=asc(il,o+4,4),da=kid(il.subarray(o,o+n),"data");o+=n;if(!da)continue;const v=da.subarray(16);
+      const k={"\xA9nam":"title","\xA9ART":"artist",aART:"albumartist","\xA9alb":"album","\xA9day":"year","\xA9lyr":"lyrics"}[id];
+      if(k)T[k]=dec(v,3).trim();else if(id==="trkn")T.track=String(v[2]<<8|v[3]);else if(id==="disk")T.disc=String(v[2]<<8|v[3]);else if(id==="covr")T.pic=new Blob([v.slice()])}
+  }
+  return T;
+}
+const duration=f=>new Promise(ok=>{const a=new Audio(),u=URL.createObjectURL(f),done=v=>{clearTimeout(t);URL.revokeObjectURL(u);a.removeAttribute("src");ok(v)},t=setTimeout(()=>done(0),6000);
+  a.preload="metadata";a.onloadedmetadata=()=>done(isFinite(a.duration)?a.duration:0);a.onerror=()=>done(0);a.src=u});
+const openImg=blob=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>no(new Error("Das Cover konnte nicht geöffnet werden."));im.src=URL.createObjectURL(blob)});
+const stem=n=>n.replace(/\.[^.]+$/,"").replace(/_/g," ").trim();
+const noNum=n=>n.replace(/^(?:(?:track|titel)\s*)?(?:\d{1,2}[-.])?\d{1,3}(?:\s*[-.)–]\s*|\s+)(?=\S)/i,"").trim()||n;
+const norm=n=>noNum(n).toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");
+async function readText(f){const b=new Uint8Array(await f.arrayBuffer());if(b[0]===0xFF&&b[1]===0xFE)return dec(b,1);try{return new TextDecoder("utf-8",{fatal:true}).decode(b).replace(/^\uFEFF/,"")}catch(e){return dec(b,0)}}
+async function readFolder(list){
+  const files=list.filter(f=>!/^\._|^\./.test(f.name)),aud=files.filter(f=>AUD.test(f.name)),pics=files.filter(f=>PIC.test(f.name)),txt=files.filter(f=>TXT.test(f.name));
+  if(!aud.length&&!pics.length&&!txt.length){toast("Kein Cover und keine Musikdateien gefunden.");return}
+  AL.info="Wird gelesen …";mSync();
+  try{
+    const tr=[];for(let i=0;i<aud.length;i+=4) tr.push(...await Promise.all(aud.slice(i,i+4).map(async f=>{const [t,d]=await Promise.all([tags(f).catch(()=>({})),duration(f)]);return {f,...t,d}})));
+    const coll=new Intl.Collator("de",{numeric:true}),num=x=>parseInt(x)||0,allNum=tr.every(t=>num(t.track));
+    tr.sort((a,b)=>allNum&&(num(a.disc)-num(b.disc)||num(a.track)-num(b.track))||coll.compare(a.f.name,b.f.name));
+    const names=tr.map(t=>noNum(stem(t.f.name))),pre=names.map(n=>n.split(/\s[-–]\s/)); // „Künstler - Titel“ in allen Dateinamen
+    const same=names.length>1&&pre.every(x=>x.length>1&&x[0]===pre[0][0]);
+    const top=a=>{const m={};a.filter(Boolean).forEach(x=>m[x]=(m[x]||0)+1);return Object.entries(m).sort((x,y)=>y[1]-x[1]).map(x=>x[0])[0]||""};
+    const dir=(list.find(f=>f.relPath||f.webkitRelativePath)||{}),folder=((dir.relPath||dir.webkitRelativePath||"").split("/").slice(0,-1)[0]||"").replace(/_/g," "),fp=folder.split(/\s[-–]\s/);
+    // Neuer Ordner = neues Album: alte Angaben nicht stehen lassen
+    if(aud.length||txt.length){
+      S.aArtist=top(tr.map(t=>t.albumartist))||top(tr.map(t=>t.artist))||(same?pre[0][0]:fp.length>1?fp[0]:"");
+      S.aAlbum=top(tr.map(t=>t.album))||(fp.length>1?fp.slice(1).join(" - "):folder);
+      S.aYear=(top(tr.map(t=>t.year)).match(/\d{4}/)||[""])[0];S.aLabel=top(tr.map(t=>t.label));S.aSplit="";S.aCredits="";S.aLyrics="";
+      const tl=tr.map((t,i)=>t.title||(same?pre[i].slice(1).join(" - "):names[i])),lyr=tr.map(t=>t.lyrics||"");let extra="";
+      for(const f of txt){
+        const x=(await readText(f)).replace(/\r\n?/g,"\n").trim(),n=norm(stem(f.name)),i=tr.findIndex((t,i)=>n&&(norm(stem(t.f.name))===n||norm(tl[i])===n));
+        if(i>=0) lyr[i]=x.replace(/^\[[^\]]*\d+:\d+[^\]]*\]\s?/gm,"");
+        else if(!tr.length&&(txt.length===1||/track|titel|songs|lieder/i.test(f.name))) x.split("\n").map(l=>l.trim()).filter(Boolean).forEach(l=>{const m=noNum(l).match(/^(.*?)[\s|(–-]*(\d{1,2}:\d\d)\)?$/);tl.push(m?m[1].trim()+" | "+m[2]:noNum(l))});
+        else if(/credit|booklet|info|dank|mitwirk/i.test(f.name)) extra+=(extra?"\n\n":"")+x;
+      }
+      S.aTracks=tl.map((t,i)=>tr[i]&&tr[i].d?`${t} | ${mmss(Math.round(tr[i].d))}`:t).join("\n");
+      S.aLyrics=lyr.map((l,i)=>l.trim()&&`# ${tl[i]}\n${l.trim()}`).filter(Boolean).join("\n\n");S.aCredits=extra;
+    }
+    const rank=f=>/cover|front|folder|artwork|vorder/i.test(f.name)?0:/back|rück|rueck|label|inlay|booklet/i.test(f.name)?2:1;
+    pics.sort((a,b)=>rank(a)-rank(b)||b.size-a.size);
+    const src=pics[0]||(tr.find(t=>t.pic)||{}).pic;
+    if(src){const im=await openImg(src);im.fname=src.name||"Cover aus Musikdatei";AL.cover=im;
+      for(const p of ["cd","vinyl"]){delete IMG[`m-${p}-front`];delete S.t[`m-${p}-front`]}
+      S.mFit=Math.abs(im.width/im.height-1)>.05?"blur":"cover"}
+    else if(aud.length) AL.cover=null;
+    const n=tracks().length;AL.info=`${src?"Cover „"+AL.cover.fname+"“":"Kein Cover gefunden"} · ${n} Titel${S.aLyrics?" · Songtexte":""}`;
+    toast(src?`Gelesen: Cover und ${n} Titel. Bitte Angaben prüfen.`:"Kein Cover gefunden – bitte bei „Vorderseite“ wählen.");
+  }catch(e){AL.info="";toast("Ordner konnte nicht gelesen werden: "+e.message)}
+  vis();save();draw();
+}
+const pickIn=d=>{const i=document.createElement("input");i.type="file";i.multiple=true;if(d)i.webkitdirectory=true;i.onchange=()=>{const l=[...i.files];i.value="";if(l.length)readFolder(l)};return i};
+const dirIn=pickIn(true),filesIn=pickIn(false);
+$("#mFiles").onclick=()=>filesIn.click();
+$("#mFolder").onclick=()=>(canDir?dirIn:filesIn).click();
+$("#mFolder").ondrop=async e=>{
+  e.preventDefault();$("#mFolder").classList.remove("over");
+  const ents=[...e.dataTransfer.items].map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean),out=[],plain=[...e.dataTransfer.files];
+  const walk=async en=>{
+    if(en.isFile){const f=await new Promise((a,b)=>en.file(a,b));f.relPath=en.fullPath.replace(/^\//,"");out.push(f);return}
+    const rd=en.createReader();for(;;){const l=await new Promise((a,b)=>rd.readEntries(a,b));if(!l.length)break;for(const x of l)await walk(x)}
+  };
+  try{for(const en of ents)await walk(en)}catch(x){}
+  readFolder(out.length?out:plain);
+};
+for(const id of ["aArtist","aAlbum","aYear","aLabel","aTracks","aSplit","aCredits","aLyrics"]) $("#"+id).addEventListener("input",e=>{S[id]=e.target.value;save();draw()});
+for(const id of ["aStyle","aFont","mBook"]) $("#"+id).addEventListener("change",async e=>{S[id]=e.target.value;vis();save();draw();await mFonts();draw()});
+
+vis();draw();mFonts().then(draw);
 if(!CAP&&"serviceWorker" in navigator&&isSecureContext&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 document.fonts&&document.fonts.ready.then(draw);
 }
