@@ -121,10 +121,12 @@ footer a{color:var(--acc2)}
 </section>
 <section class="card">
 <h2><span class="num">2</span><span id="mHead"></span></h2>
-<label for="mBook">Booklet (12 Seiten)</label>
-<select id="mBook"><option value="spread">Doppelseiten (Querformat 2:1)</option><option value="single">Einzelne Seiten (Quadrat)</option><option value="none">Ohne Booklet</option></select>
+<label for="mBooklet">Booklet (12 Seiten, zusätzlich)</label>
+<select id="mBooklet"><option value="none">Ohne Booklet</option><option value="spread">Doppelseiten (Querformat 2:1)</option><option value="single">Einzelne Seiten (Quadrat)</option></select>
 <label for="mPart">Motiv</label>
 <select id="mPart"></select>
+<div id="mWideRow"><label for="mWide">Inhalt des Landscape-Bilds</label>
+<select id="mWide"><option value="outer">Back + Front nebeneinander</option><option value="inner">Cover + Titelliste</option></select></div>
 <label for="mSize">Bildgröße</label>
 <select id="mSize"></select>
 <div class="figs" id="mFigs"></div>
@@ -295,7 +297,7 @@ footer a{color:var(--acc2)}
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const SIZES=[["Klein",135,215],["Mittel 1",155,235],["Mittel 2",170,240],["Groß 1",193,260],["A5",148,210],["A4",210,297],["Großes Viereck",200,200],["Liegend (Querformat)",210,155],["Taschenbuch",110,180],["Taschenbuch",120,190]];
 const DPI=300, MINDPI=250;
-const S={product:"book",aArtist:"",aAlbum:"",aYear:"",aLabel:"",aTracks:"",aSplit:"",aCredits:"",aLyrics:"",aStyle:"blur",aFont:"Montserrat|600",mBook:"spread",mPart:"front",mSize:4000,mFit:"cover",mColor:"#000000",binding:"soft",size:1,paper:"cream",pages:144,mode:"parts",fit:"smart",oldSpine:"",
+const S={product:"book",aArtist:"",aAlbum:"",aYear:"",aLabel:"",aTracks:"",aSplit:"",aCredits:"",aLyrics:"",aStyle:"blur",aFont:"Montserrat|600",mBooklet:"none",mWide:"outer",mPart:"front",mSize:4000,mFit:"cover",mColor:"#000000",binding:"soft",size:1,paper:"cream",pages:144,mode:"parts",fit:"smart",oldSpine:"",
   cBack:"#1d2340",cSpine:"#1d2340",title:"",author:"",font:"Montserrat|600",tColor:"#ffffff",tSize:.55,tDir:"down",guides:true,barcode:true,
   t:{front:{z:1,ox:0,oy:0},back:{z:1,ox:0,oy:0},full:{z:1,ox:0,oy:0}}};
 const IMG={front:null,back:null,full:null};
@@ -328,16 +330,16 @@ function geom(){
 const BOOK=12, AL={cover:null,info:""};
 const isDisc=p=>/^(disc|labA|labB)$/.test(p), isWide=p=>p==="wide"||p.startsWith("bs");
 const pagesOf=i=>i?[2*i,2*i+1]:[BOOK,1];
-const mParts=()=>[...(S.product==="cd"?["front","back","disc"]:["front","back","labA","labB","innerA","innerB"]),
-  ...(S.mBook==="none"?[]:S.mBook==="single"?Array.from({length:BOOK},(_,i)=>"bk"+(i+1)):Array.from({length:BOOK/2},(_,i)=>"bs"+i)),"wide"];
+const mParts=()=>[...(S.product==="cd"?["front","back","wide","disc"]:["front","back","wide","labA","labB","innerA","innerB"]),
+  ...(S.mBooklet==="none"?[]:S.mBooklet==="single"?Array.from({length:BOOK},(_,i)=>"bk"+(i+1)):Array.from({length:BOOK/2},(_,i)=>"bs"+i))];
 const mName=p=>p.startsWith("bk")?`Booklet Seite ${p.slice(2)}`:p.startsWith("bs")?`Booklet Seiten ${pagesOf(+p.slice(2)).join(" + ")}`:
-  {front:"Vorderseite",back:"Rückseite",disc:"CD-Aufdruck (rund)",labA:"Label Seite A (rund)",labB:"Label Seite B (rund)",innerA:"Innenhülle vorne",innerB:"Innenhülle hinten",wide:"Eigenes Querformat (2:1)"}[p];
+  {front:"Front-Cover",back:"Back-Cover",disc:"CD-Scheibe (rund)",labA:"Label Seite A (rund)",labB:"Label Seite B (rund)",innerA:"Innenhülle vorne",innerB:"Innenhülle hinten",wide:"Landscape (Querformat 2:1)"}[p];
 const mFile=p=>p.startsWith("bk")?`booklet-seite-${p.slice(2).padStart(2,"0")}`:p.startsWith("bs")?`booklet-seiten-${pagesOf(+p.slice(2)).map(n=>String(n).padStart(2,"0")).join("-")}`:
-  {front:"vorderseite",back:"rueckseite",disc:"aufdruck",labA:"label-a",labB:"label-b",innerA:"innenhuelle-vorne",innerB:"innenhuelle-hinten",wide:"querformat"}[p];
+  {front:"front-cover",back:"back-cover",disc:"cd-scheibe",labA:"label-a",labB:"label-b",innerA:"innenhuelle-vorne",innerB:"innenhuelle-hinten",wide:"landscape"}[p];
 const mKey=()=>`m-${S.product}-${S.mPart}`;
 const cov=()=>IMG[`m-${S.product}-front`]||AL.cover||IMG["m-cd-front"]||IMG["m-vinyl-front"]||null;
 const mImg=()=>IMG[mKey()]||(S.mPart==="front"?cov():null);
-const mAuto=()=>!mImg()&&S.mPart!=="wide"&&!!cov();
+const mAuto=()=>!mImg()&&!!cov();
 function mgeom(){
   const cd=S.product==="cd", disc=isDisc(S.mPart), wide=isWide(S.mPart), b=3;
   const H=(disc?(cd?120:100):(cd?120:315))+2*b, W=wide?2*H:H;
@@ -489,15 +491,20 @@ function bookPage(ctx,n,s){
   else{bgFill(ctx,s);const y=head(ctx,S.aArtist,s/2,s*.44,w,s*.055,2,c.ink,"center");head(ctx,S.aAlbum,s/2,y+s*.015,w,s*.032,2,c.acc,"center");line(ctx,rights(),s/2,s*.9,w,s*.02,c.soft,"center")}
   ctx.restore();
 }
+function backArt(ctx,s){
+  const m=s*.1,w=s-2*m,c=look(),own=IMG[`m-${S.product}-back`];
+  if(own){const H=(S.product==="cd"?120:315)+6;drawArt(ctx,s/H,own,{W:H,H,front:[0,0,H,H]},S.t[`m-${S.product}-back`]||{z:1,ox:0,oy:0});return}
+  bgFill(ctx,s);let y=head(ctx,S.aArtist,m,s*.09,w,s*.034,1,c.acc);y=head(ctx,S.aAlbum,m,y+s*.008,w,s*.075,2,c.ink);
+  tracklist(ctx,s,y+s*.035,s*.78);line(ctx,rights(),m,s*.905,s*.5,s*.018,c.soft); // unten rechts bleibt Platz für einen Barcode
+}
 function autoPart(ctx,g,k){
   const p=S.mPart,s=g.H*k,c=look(),m=s*.1,w=s-2*m;
   ctx.save();
   if(p.startsWith("bk")) bookPage(ctx,+p.slice(2),s);
   else if(p.startsWith("bs")) pagesOf(+p.slice(2)).forEach((n,i)=>{ctx.save();ctx.translate(i*s,0);bookPage(ctx,n,s);ctx.restore()});
-  else if(p==="back"){
-    bgFill(ctx,s);let y=head(ctx,S.aArtist,m,s*.09,w,s*.034,1,c.acc);y=head(ctx,S.aAlbum,m,y+s*.008,w,s*.075,2,c.ink);
-    tracklist(ctx,s,y+s*.035,s*.78);line(ctx,rights(),m,s*.905,s*.5,s*.018,c.soft); // unten rechts bleibt Platz für einen Barcode
-  }
+  else if(p==="back") backArt(ctx,s);
+  else if(p==="wide"){const L=S.mWide==="outer"?backArt:(x,s)=>bookPage(x,1,s),Rt=S.mWide==="outer"?(x,s)=>bookPage(x,1,s):(x,s)=>bookPage(x,3,s);
+    [L,Rt].forEach((f,i)=>{ctx.save();ctx.translate(i*s,0);ctx.beginPath();ctx.rect(0,0,s,s);ctx.clip();f(ctx,s);ctx.restore()})}
   else if(p==="innerA"){bgFill(ctx,s);const q=s*.56,im=cov(),f=Math.min(q/im.width,q/im.height),iw=im.width*f,ih=im.height*f;ctx.drawImage(im,(s-iw)/2,s*.12+(q-ih)/2,iw,ih);
     const y=head(ctx,S.aAlbum,s/2,s*.73,w,s*.055,2,c.ink,"center");head(ctx,S.aArtist,s/2,y+s*.01,w,s*.032,1,c.acc,"center")}
   else if(p==="innerB"){bgFill(ctx,s);const cr=S.aCredits.trim(),y=head(ctx,S.aAlbum,m,s*.1,w,s*.055,1,c.ink);tracklist(ctx,s,y+s*.03,cr?s*.6:s*.86);
@@ -545,7 +552,7 @@ function mUi(g){
     if(S.mFit==="cover"){const cut=Math.round((1-g.W*g.H/(d[2]*d[3]))*100);if(cut>0) c.push(["ok",`${cut} % der Bildfläche werden abgeschnitten. Fehlt etwas Wichtiges, „Ganzes Bild zeigen“ wählen.`])}
   }
   c.push(["ok",g.disc?"Text und Wichtiges zwischen den blauen Kreisen lassen; Ecken und Mittelloch werden nicht gedruckt.":"Text und Wichtiges innerhalb der blauen Linie lassen."]);
-  if(g.wide) c.push(["ok","Querformat nur für Motive nehmen, bei denen elasticStage ein breites Bild verlangt. Die gestrichelte Linie zeigt die Mitte."]);
+  if(g.wide) c.push(["ok","Die gestrichelte Linie zeigt die Mitte – dort keinen Text platzieren."]);
   c.push(["ok","Gedruckte Farben können vom Bildschirm abweichen."]);
   showChecks(c);
 }
@@ -562,7 +569,8 @@ function mAutoChecks(c){
 }
 function mSync(){
   const ps=mParts();if(!ps.includes(S.mPart))S.mPart=S.mPart==="disc"?"labA":/^lab/.test(S.mPart)&&S.product==="cd"?"disc":"front";
-  for(const id of ["aArtist","aAlbum","aYear","aLabel","aTracks","aSplit","aCredits","aLyrics","aStyle","aFont","mBook"]){const e=$("#"+id);if(document.activeElement!==e||e.tagName==="SELECT")e.value=S[id]}
+  for(const id of ["aArtist","aAlbum","aYear","aLabel","aTracks","aSplit","aCredits","aLyrics","aStyle","aFont","mBooklet"]){const e=$("#"+id);if(document.activeElement!==e||e.tagName==="SELECT")e.value=S[id]}
+  $("#mWide").value=S.mWide;$("#mWideRow").hidden=S.mPart!=="wide"||!mAuto();
   $("#aSplitRow").hidden=S.product!=="vinyl";
   const fd=$("#mFolder"),fi=fd.querySelector("img");fi.hidden=!AL.cover;if(AL.cover)fi.src=AL.cover.src;
   fd.querySelector("span").textContent=AL.info||(canDir?"Ordner antippen oder hierher ziehen (Cover + Musik)":"Cover und Musikdateien auswählen");$("#mFiles").hidden=!canDir;
@@ -733,7 +741,7 @@ function vis(){
   $("#dlJpg").hidden=eb;$("#dlPdf").hidden=eb;
 }
 seg("#product","product",vis);
-for(const [id,key,conv] of [["mPart","mPart",v=>v],["mSize","mSize",v=>+v],["mFit","mFit",v=>v],["mColor","mColor",v=>v]])
+for(const [id,key,conv] of [["mPart","mPart",v=>v],["mSize","mSize",v=>+v],["mFit","mFit",v=>v],["mColor","mColor",v=>v],["mWide","mWide",v=>v]])
   $("#"+id).addEventListener(id==="mColor"?"input":"change",e=>{S[key]=conv(e.target.value);vis();save();draw()});
 $("#mZoom").addEventListener("input",e=>{mT().z=+e.target.value;draw()});
 $("#mReset").onclick=()=>{S.t[mKey()]={z:1,ox:0,oy:0};mSync();draw()};
@@ -875,7 +883,7 @@ function zip(files){
 $("#mAll").onclick=e=>{
   if(!cov()){toast("Bitte zuerst einen Ordner oder ein Cover wählen.");return}
   const btn=e.target;busy(btn,async()=>{
-    await mFonts();const files=[],ps=mParts().filter(p=>p!=="wide"||IMG[`m-${S.product}-wide`]);
+    await mFonts();const files=[],ps=mParts();
     for(const [i,p] of ps.entries()){
       btn.textContent=`Bild ${i+1} von ${ps.length} …`;await new Promise(r=>setTimeout(r,20));
       const keep=S.mPart,c=document.createElement("canvas");let g;
@@ -976,7 +984,7 @@ async function readFolder(list){
       S.mFit=Math.abs(im.width/im.height-1)>.05?"blur":"cover"}
     else if(aud.length) AL.cover=null;
     const n=tracks().length;AL.info=`${src?"Cover „"+AL.cover.fname+"“":"Kein Cover gefunden"} · ${n} Titel${S.aLyrics?" · Songtexte":""}`;
-    toast(src?`Gelesen: Cover und ${n} Titel. Bitte Angaben prüfen.`:"Kein Cover gefunden – bitte bei „Vorderseite“ wählen.");
+    toast(src?`Gelesen: Cover und ${n} Titel. Bitte Angaben prüfen.`:"Kein Cover gefunden – bitte bei „Front-Cover“ wählen.");
   }catch(e){AL.info="";toast("Ordner konnte nicht gelesen werden: "+e.message)}
   vis();save();draw();
 }
@@ -995,7 +1003,7 @@ $("#mFolder").ondrop=async e=>{
   readFolder(out.length?out:plain);
 };
 for(const id of ["aArtist","aAlbum","aYear","aLabel","aTracks","aSplit","aCredits","aLyrics"]) $("#"+id).addEventListener("input",e=>{S[id]=e.target.value;save();draw()});
-for(const id of ["aStyle","aFont","mBook"]) $("#"+id).addEventListener("change",async e=>{S[id]=e.target.value;vis();save();draw();await mFonts();draw()});
+for(const id of ["aStyle","aFont","mBooklet"]) $("#"+id).addEventListener("change",async e=>{S[id]=e.target.value;vis();save();draw();await mFonts();draw()});
 
 vis();draw();mFonts().then(draw);
 if(!CAP&&"serviceWorker" in navigator&&isSecureContext&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(()=>{});
