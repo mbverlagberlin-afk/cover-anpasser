@@ -79,6 +79,14 @@ footer a{color:var(--acc2)}
 #gal button.w{grid-column:span 2}
 #gal button[aria-pressed=true]{border-color:var(--acc2)}
 #gal canvas{width:100%;height:auto;display:block;border-radius:4px}
+#mOne{font-size:22px;min-height:84px}
+#oneHint{font-size:15px;text-align:center;margin-top:10px}
+#more>summary{cursor:pointer;color:var(--mute);font-size:14px;padding:10px 4px;margin-bottom:8px}
+body.simple main{grid-template-columns:minmax(0,1fr);max-width:900px}
+body.simple #stage{order:1;position:static}
+body.simple #stage>:not(#galBox){display:none}
+body.simple #gal{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:560px){body.simple #gal{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -99,10 +107,16 @@ footer a{color:var(--acc2)}
 </section>
 
 <div id="musicSide" hidden>
+<section class="card" id="oneBox">
+<button class="btn" id="mOne">Bild auswählen</button>
+<p class="small" id="oneHint"></p>
+<p id="oneWarn" class="small" style="color:var(--warn)" hidden></p>
+<button class="btn sec" id="mAll" style="margin-top:10px" hidden>Alle Bilder noch einmal speichern</button>
+</section>
+<details id="more">
+<summary>Selbst anpassen (nicht nötig)</summary>
 <section class="card">
-<h2><span class="num">1</span>Front-Cover wählen</h2>
-<button class="btn" id="mFiles">Front-Cover auswählen</button>
-<p class="small" style="margin-bottom:10px">Daraus entstehen automatisch alle anderen Bilder. Oder den ganzen Ordner nehmen, dann kommen auch die Musiktitel dazu:</p>
+<h2><span class="num">1</span>Texte und Musiktitel</h2>
 <div class="drop" id="mFolder" data-slot="folder"><img alt="" hidden><span></span></div>
 <p class="small">Aus dem Ordner: Titel, Künstler, Album und Spieldauer kommen aus den Dateien oder ihren Namen. Nichts wird hochgeladen.</p>
 <div class="row">
@@ -160,13 +174,13 @@ footer a{color:var(--acc2)}
 <section class="card">
 <h2><span class="num">4</span>Speichern</h2>
 <div class="btns">
-<button class="btn" id="mAll">Alle Bilder als ZIP speichern</button>
 <button class="btn sec" id="mJpg">Dieses Motiv als JPG speichern</button>
 <button class="btn sec" id="mPng">Dieses Motiv als PNG speichern (verlustfrei)</button>
 <button class="btn sec" id="mTpl">Leere Vorlage mit Hilfslinien (PNG)</button>
 </div>
 <p class="small">Die Datei bei elasticStage im Reiter „Artwork“ hochladen und dort vor dem Sperren die Vorschau prüfen. Hilfslinien werden nur in der Vorlage mitgespeichert.</p>
 </section>
+</details>
 </div>
 
 <div id="bookSide">
@@ -285,7 +299,7 @@ footer a{color:var(--acc2)}
 </span>
 </div>
 <div class="canvwrap"><canvas id="pv" width="800" height="560" aria-label="Vorschau des Covers"></canvas></div>
-<section class="card" id="galBox" style="margin-top:12px" hidden><h2 style="font-size:18px;margin:0">Alle Bilder aus deinem Front-Cover</h2><div id="gal"></div><p class="small">Antippen zeigt das Bild groß.</p></section>
+<section class="card" id="galBox" style="margin-top:12px" hidden><h2 style="font-size:18px;margin:0">Deine fertigen Bilder</h2><div id="gal"></div><p class="small">Antippen speichert ein einzelnes Bild.</p></section>
 <div class="legend">
 <span><i style="background:rgba(230,40,60,.45)"></i>Beschnitt (wird abgeschnitten bzw. umgeschlagen)</span>
 <span><i style="border:2px dashed #1240e0"></i>Sicherheitsabstand für Text</span>
@@ -296,7 +310,7 @@ footer a{color:var(--acc2)}
 <section class="card" style="margin-top:12px"><h2 style="font-size:18px;margin:0">Prüfung</h2><ul id="checks"></ul></section>
 </div>
 </main>
-<footer>Läuft komplett in deinem Browser – deine Bilder werden nirgends hochgeladen. Funktioniert auf Chromebook, Computer und als Android-App.</footer>
+<footer>Läuft komplett in deinem Browser – deine Bilder werden nirgends hochgeladen.</footer>
 <div id="toast" role="status"></div>
 
 <script>
@@ -689,7 +703,7 @@ function guides(ctx,k,g){
 const pv=$("#pv"), pctx=pv.getContext("2d");
 let pk=1;
 function draw(){
-  const g=geom(), box=pv.parentElement.clientWidth-28, maxH=Math.max(260,innerHeight*.62);
+  const g=geom(), box=Math.max(60,pv.parentElement.clientWidth-28), maxH=Math.max(260,innerHeight*.62);
   let cssW=Math.min(box,maxH*g.W/g.H);const dpr=devicePixelRatio||1;
   pk=cssW/g.W; pv.style.width=cssW+"px"; pv.width=Math.round(g.W*pk*dpr); pv.height=Math.round(g.H*pk*dpr);
   pctx.setTransform(dpr,0,0,dpr,0,0);
@@ -709,7 +723,7 @@ function gallery(){clearTimeout(galT);galT=setTimeout(()=>{
     if(g.disc){x.beginPath();x.arc(c.width/2,130,g.trim[2]/2*k,0,2*Math.PI);x.moveTo(c.width/2+g.hole/2*k,130);x.arc(c.width/2,130,g.hole/2*k,0,2*Math.PI);x.clip("evenodd")}
     render(x,k);b.setAttribute("aria-pressed",S.mPart===keep)})}finally{S.mPart=keep}
 },120)}
-$("#gal").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.mPart=b.dataset.p;vis();save();draw()};
+$("#gal").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.mPart=b.dataset.p;vis();save();draw();if(document.body.classList.contains("simple"))$("#mJpg").click()};
 function ui(g){
   gallery();
   if(g.mus) return mUi(g);
@@ -754,7 +768,14 @@ function seg(id,key,after){
 function vis(){
   const mus=S.product!=="book";
   $("#musicSide").hidden=!mus;$("#bookSide").hidden=mus;$("#mNote").hidden=!mus;
-  if(mus) mSync();
+  document.body.classList.toggle("simple",mus&&!$("#more").open);
+  if(mus){
+    const c=cov(),q=c?Math.min(c.width,c.height):0;
+    $("#mOne").textContent=c?"Neues Bild auswählen":"Bild auswählen";$("#mAll").hidden=!c;
+    $("#oneHint").textContent=S.product==="cd"?"Front, Back, Landscape und CD-Scheibe werden automatisch erstellt und gespeichert.":"Front, Back, Landscape, Labels und Innenhülle werden automatisch erstellt und gespeichert.";
+    $("#oneWarn").hidden=!c||q>=2000;$("#oneWarn").textContent=`Achtung: Dein Bild hat nur ${c&&c.width} × ${c&&c.height} px. Unter 2000 px kann der Druck unscharf werden.`;
+    mSync();
+  }
   const eb=S.binding==="ebook";
   $("#paperRow").hidden=eb;$("#slot-back").hidden=eb;$("#slot-spine").hidden=eb;$("#mode").hidden=eb;
   if(eb&&S.mode==="full"){S.mode="parts";$$("#mode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v==="parts"))}
@@ -915,7 +936,7 @@ $("#mAll").onclick=e=>{
       try{S.mPart=p;g=geom();c.width=g.pxW;c.height=g.pxH;render(c.getContext("2d"),g.pxH/g.H)}finally{S.mPart=keep}
       files.push([`${String(i+1).padStart(2,"0")}-${mFile(p)}-${g.pxW}x${g.pxH}.jpg`,await jpegWithDpi(c)]);c.width=c.height=1;
     }
-    const nm=[S.aArtist,S.aAlbum].filter(Boolean).join(" - ").replace(/[\\/:*?"<>|]+/g,"_")||"artwork";
+    const nm=[S.aArtist,S.aAlbum].filter(Boolean).join(" - ").replace(/[\\/:*?"<>|]+/g,"_")||(cov().fname||"").replace(/\.[^.]+$/,"").replace(/[\\/:*?"<>|]+/g,"_")||"artwork";
     await saveFile(`${nm} - ${S.product==="cd"?"CD":"Vinyl"}.zip`,zip(files));
   });
 };
@@ -1015,7 +1036,22 @@ async function readFolder(list){
 }
 const pickIn=d=>{const i=document.createElement("input");i.type="file";i.multiple=true;if(d)i.webkitdirectory=true;i.onchange=()=>{const l=[...i.files];i.value="";if(l.length)readFolder(l)};return i};
 const dirIn=pickIn(true),filesIn=pickIn(false);
-$("#mFiles").onclick=()=>filesIn.click();
+// Ein Klick: Bild wählen -> alles erstellen und speichern
+const oneIn=document.createElement("input");oneIn.type="file";oneIn.accept="image/jpeg,image/png,image/webp";
+async function oneClick(f){
+  if(!f)return;let im;
+  try{im=await openImg(f)}catch(e){toast("Dieses Bild konnte nicht geöffnet werden.");return}
+  im.fname=f.name;AL.cover=im;AL.info="";
+  // Neues Bild = neue CD: alte Texte, eigene Bilder und Einstellungen zurücksetzen
+  for(const k of ["aArtist","aAlbum","aYear","aLabel","aTracks","aSplit","aCredits","aLyrics"])S[k]="";
+  for(const o of [IMG,S.t])for(const k of Object.keys(o))if(k.startsWith("m-"))delete o[k];
+  Object.assign(S,{mPart:"front",mSize:4000,mWide:"outer",mBooklet:"none",aStyle:"blur",mFit:Math.abs(im.width/im.height-1)>.05?"blur":"cover"});
+  vis();save();draw();$("#mAll").click();
+}
+oneIn.onchange=()=>{const f=oneIn.files[0];oneIn.value="";oneClick(f)};
+$("#mOne").onclick=()=>oneIn.click();
+$("#oneBox").ondragover=e=>e.preventDefault();$("#oneBox").ondrop=e=>{e.preventDefault();oneClick(e.dataTransfer.files[0])};
+$("#more").ontoggle=()=>{vis();draw()};
 $("#mFolder").onclick=()=>(canDir?dirIn:filesIn).click();
 $("#mFolder").ondrop=async e=>{
   e.preventDefault();$("#mFolder").classList.remove("over");

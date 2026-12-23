@@ -12,19 +12,6 @@ Dazu CD- und Vinyl-Artwork in den Bildgrößen von elasticStage.
    – oder Menü ⋮ → **„Streamen, speichern und teilen“** → **„Seite als App installieren …“**.
 3. Fertig: Der Cover-Anpasser liegt jetzt im Launcher und startet auch ohne Internet.
 
-## Android-App (Handy & Tablet)
-
-**Download:** https://github.com/mbverlagberlin-afk/cover-anpasser/releases/latest/download/Cover-Anpasser.apk
-
-1. Den Link auf dem Android-Gerät öffnen – die Datei `Cover-Anpasser.apk` wird heruntergeladen.
-2. Die Datei antippen. Beim ersten Mal fragt Android, ob der Browser Apps installieren darf → **„Zulassen“**.
-3. **„Installieren“** antippen – fertig.
-
-Fertige Cover werden über das Android-Teilen-Menü gespeichert: „In Dateien speichern“, Google Drive, E-Mail usw.
-Neue Versionen lassen sich einfach über die alte installieren (gleicher Link).
-
-Die APK wird bei jeder Änderung automatisch von GitHub gebaut (`.github/workflows/android.yml`, Projekt in `mobile/`).
-
 ## Was die App kann
 
 - Softcover, Hardcover und E-Book in allen 10 Bookmundo-Formaten
@@ -36,7 +23,7 @@ Die APK wird bei jeder Änderung automatisch von GitHub gebaut (`.github/workflo
 
 ### CD & Vinyl (elasticStage)
 
-- **Nur das Front-Cover genügt:** Alle anderen Bilder entstehen daraus automatisch und erscheinen sofort in der Übersicht
+- **Ein Klick:** Bild auswählen – alle Druckbilder werden automatisch erstellt und als ZIP gespeichert. Alles Weitere liegt unter „Selbst anpassen“
 - **Ordner auslesen:** Cover und Musikdateien wählen – Künstler, Album, Titel, Dauer und Songtexte kommen aus den Datei-Tags (MP3, FLAC, WAV, M4A) oder den Dateinamen
 - **Alle Bilder automatisch:** CD mit Front, Back, Landscape (Querformat) und CD-Scheibe; Vinyl mit Front, Back, Landscape, Label A/B und Innenhülle; auf Wunsch dazu ein 12-seitiges Booklet (Doppel- oder Einzelseiten)
 - Alles zusammen als ZIP speichern; jedes Motiv lässt sich durch ein eigenes Bild ersetzen

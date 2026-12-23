@@ -1,9 +1,6 @@
 name: Android-App bauen
 
 on:
-  push:
-    branches: [main]
-    paths: ["index.html", "mobile/**", ".github/workflows/android.yml"]
   workflow_dispatch:
 
 permissions:
