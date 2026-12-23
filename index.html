@@ -74,6 +74,11 @@ ul#checks{list-style:none;padding:0;margin:8px 0 0}
 [hidden]{display:none!important}
 footer{max-width:1400px;margin:0 auto;padding:4px 16px calc(30px + var(--sb));font-size:13px;color:var(--mute)}
 footer a{color:var(--acc2)}
+#gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:10px}
+#gal button{border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:6px;cursor:pointer;font:500 13px Inter,sans-serif;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:space-between}
+#gal button.w{grid-column:span 2}
+#gal button[aria-pressed=true]{border-color:var(--acc2)}
+#gal canvas{width:100%;height:auto;display:block;border-radius:4px}
 </style>
 </head>
 <body>
@@ -95,10 +100,11 @@ footer a{color:var(--acc2)}
 
 <div id="musicSide" hidden>
 <section class="card">
-<h2><span class="num">1</span>Ordner auslesen</h2>
+<h2><span class="num">1</span>Front-Cover wählen</h2>
+<button class="btn" id="mFiles">Front-Cover auswählen</button>
+<p class="small" style="margin-bottom:10px">Daraus entstehen automatisch alle anderen Bilder. Oder den ganzen Ordner nehmen, dann kommen auch die Musiktitel dazu:</p>
 <div class="drop" id="mFolder" data-slot="folder"><img alt="" hidden><span></span></div>
-<button class="linkbtn" id="mFiles">Stattdessen einzelne Dateien wählen</button>
-<p class="small">Nimmt das Cover und die Musikdateien aus dem Ordner. Titel, Künstler, Album und Spieldauer kommen aus den Dateien oder ihren Namen. Nichts wird hochgeladen.</p>
+<p class="small">Aus dem Ordner: Titel, Künstler, Album und Spieldauer kommen aus den Dateien oder ihren Namen. Nichts wird hochgeladen.</p>
 <div class="row">
 <div><label for="aArtist">Künstler/in</label><input type="text" id="aArtist"></div>
 <div><label for="aAlbum">Albumtitel</label><input type="text" id="aAlbum"></div>
@@ -110,12 +116,12 @@ footer a{color:var(--acc2)}
 <label for="aTracks">Titelliste – ein Titel pro Zeile, Dauer nach „|“</label>
 <textarea id="aTracks" rows="7" placeholder="Erster Titel | 3:45&#10;Zweiter Titel | 4:02"></textarea>
 <div id="aSplitRow"><label for="aSplit">Seite B beginnt mit Titel Nr. (leer = automatisch)</label><input type="number" id="aSplit" min="2" inputmode="numeric"></div>
-<label for="aCredits">Text fürs Booklet (Mitwirkende, Dank)</label>
-<textarea id="aCredits" rows="3"></textarea>
-<label for="aLyrics">Songtexte fürs Booklet – vor jeden Text eine Zeile „# Titel“</label>
-<textarea id="aLyrics" rows="3"></textarea>
+<div id="aCredRow"><label for="aCredits">Mitwirkende, Dank</label>
+<textarea id="aCredits" rows="3"></textarea></div>
+<div id="aLyrRow"><label for="aLyrics">Songtexte fürs Booklet – vor jeden Text eine Zeile „# Titel“</label>
+<textarea id="aLyrics" rows="3"></textarea></div>
 <div class="row">
-<div><label for="aStyle">Hintergrund</label><select id="aStyle"><option value="blur">Cover unscharf</option><option value="dark">Dunkle Coverfarbe</option><option value="light">Hell</option></select></div>
+<div><label for="aStyle">Hintergrund</label><select id="aStyle"><option value="blur">Cover unscharf</option><option value="art">Cover scharf, abgedunkelt</option><option value="dark">Dunkle Coverfarbe</option><option value="light">Hell</option></select></div>
 <div><label for="aFont">Schrift</label><select id="aFont"><option value="Montserrat|600">Montserrat</option><option value="Playfair Display|700">Playfair Display</option><option value="Merriweather|700">Merriweather</option><option value="Lora|600">Lora</option><option value="Bebas Neue|400">Bebas Neue</option></select></div>
 </div>
 </section>
@@ -279,6 +285,7 @@ footer a{color:var(--acc2)}
 </span>
 </div>
 <div class="canvwrap"><canvas id="pv" width="800" height="560" aria-label="Vorschau des Covers"></canvas></div>
+<section class="card" id="galBox" style="margin-top:12px" hidden><h2 style="font-size:18px;margin:0">Alle Bilder aus deinem Front-Cover</h2><div id="gal"></div><p class="small">Antippen zeigt das Bild groß.</p></section>
 <div class="legend">
 <span><i style="background:rgba(230,40,60,.45)"></i>Beschnitt (wird abgeschnitten bzw. umgeschlagen)</span>
 <span><i style="border:2px dashed #1240e0"></i>Sicherheitsabstand für Text</span>
@@ -415,7 +422,9 @@ const hf=(ctx,z)=>{const [f,w]=S.aFont.split("|");ctx.font=`${w} ${z}px "${f}",s
 const bf=(ctx,z)=>ctx.font=`500 ${z}px Inter,sans-serif`;
 function bgFill(ctx,s){
   const c=look();ctx.fillStyle=c.bg;ctx.fillRect(0,0,s,s);
-  if(S.aStyle==="blur"){ctx.drawImage(blurOf(cov(),{W:1,H:1}),0,0,s,s);ctx.fillStyle="rgba(0,0,0,.6)";ctx.fillRect(0,0,s,s)}
+  const bare=!S.aArtist&&!S.aAlbum&&!S.aTracks.trim(); // ohne Text nichts abdunkeln
+  if(S.aStyle==="art"){drawCover(ctx,cov(),[0,0,s,s],{z:1,ox:0,oy:0},1);if(!bare){ctx.fillStyle="rgba(0,0,0,.62)";ctx.fillRect(0,0,s,s)}}
+  if(S.aStyle==="blur"){ctx.drawImage(blurOf(cov(),{W:1,H:1}),0,0,s,s);ctx.fillStyle=bare?"rgba(0,0,0,.15)":"rgba(0,0,0,.6)";ctx.fillRect(0,0,s,s)}
 }
 function wrap(ctx,txt,w){
   const out=[];for(const para of String(txt).split("\n")){let l="";for(const word of para.split(/\s+/)){const n=l?l+" "+word:word;if(l&&ctx.measureText(n).width>w){out.push(l);l=word}else l=n}out.push(l)}return out;
@@ -510,6 +519,7 @@ function autoPart(ctx,g,k){
   else if(p==="innerB"){bgFill(ctx,s);const cr=S.aCredits.trim(),y=head(ctx,S.aAlbum,m,s*.1,w,s*.055,1,c.ink);tracklist(ctx,s,y+s*.03,cr?s*.6:s*.86);
     if(cr){let z=s*.019,ls;for(;;z*=.95){bf(ctx,z);ls=wrap(ctx,cr,w);if(ls.length*z*1.4<=s*.24||z<3)break}ctx.fillStyle=c.soft;ctx.textAlign="left";ctx.textBaseline="top";ls.forEach((l,i)=>ctx.fillText(l,m,s*.65+i*z*1.4))}}
   else{ // runde Motive: Text ober- und unterhalb des Mittellochs, Breite folgt dem Kreis
+    if(p==="disc"&&!S.aArtist&&!S.aAlbum){drawCover(ctx,cov(),[0,0,s,s],{z:1,ox:0,oy:0},1);ctx.restore();return} // ohne Text: Cover-Motiv direkt auf die Scheibe
     bgFill(ctx,s);const R=g.trim[2]/2*k,M=s/2,ch=y=>1.8*Math.sqrt(Math.max(0,(R*.92)**2-y*y));
     if(p==="disc"){
       head(ctx,S.aArtist,M,M-R*.76,ch(R*.76),R*.09,1,c.acc,"center");head(ctx,S.aAlbum,M,M-R*.63,ch(R*.63),R*.12,2,c.ink,"center");
@@ -571,9 +581,10 @@ function mSync(){
   const ps=mParts();if(!ps.includes(S.mPart))S.mPart=S.mPart==="disc"?"labA":/^lab/.test(S.mPart)&&S.product==="cd"?"disc":"front";
   for(const id of ["aArtist","aAlbum","aYear","aLabel","aTracks","aSplit","aCredits","aLyrics","aStyle","aFont","mBooklet"]){const e=$("#"+id);if(document.activeElement!==e||e.tagName==="SELECT")e.value=S[id]}
   $("#mWide").value=S.mWide;$("#mWideRow").hidden=S.mPart!=="wide"||!mAuto();
+  $("#aLyrRow").hidden=S.mBooklet==="none";$("#aCredRow").hidden=S.mBooklet==="none"&&S.product==="cd";
   $("#aSplitRow").hidden=S.product!=="vinyl";
   const fd=$("#mFolder"),fi=fd.querySelector("img");fi.hidden=!AL.cover;if(AL.cover)fi.src=AL.cover.src;
-  fd.querySelector("span").textContent=AL.info||(canDir?"Ordner antippen oder hierher ziehen (Cover + Musik)":"Cover und Musikdateien auswählen");$("#mFiles").hidden=!canDir;
+  fd.querySelector("span").textContent=AL.info||(canDir?"Ordner antippen oder hierher ziehen (Cover + Musik)":"Cover und Musikdateien zusammen auswählen");
   $("#mHead").textContent=S.product==="cd"?"Deine CD":"Deine Schallplatte";
   $("#mPart").innerHTML=ps.map(p=>`<option value="${p}">${mName(p)}</option>`).join("");$("#mPart").value=S.mPart;
   const f=isWide(S.mPart)?2:1;
@@ -686,7 +697,21 @@ function draw(){
   ui(g);
 }
 const showChecks=c=>$("#checks").innerHTML=c.map(([k,t])=>`<li class="${k}">${t.replace(/[&<>]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[m])}</li>`).join("");
+// Übersicht: alle Motive klein nebeneinander
+let galT=0;
+function gallery(){clearTimeout(galT);galT=setTimeout(()=>{
+  const on=S.product!=="book"&&!!cov();$("#galBox").hidden=!on;if(!on)return;
+  const box=$("#gal"),ps=mParts(),key=S.product+ps.join();
+  if(box.dataset.key!==key){box.dataset.key=key;box.innerHTML=ps.map(p=>`<button data-p="${p}" class="${isWide(p)?"w":""}"><canvas></canvas><span>${mName(p)}</span></button>`).join("")}
+  const keep=S.mPart;
+  try{box.querySelectorAll("button").forEach(b=>{
+    S.mPart=b.dataset.p;const g=geom(),c=b.querySelector("canvas"),x=c.getContext("2d");c.height=260;c.width=g.wide?520:260;const k=260/g.H;
+    if(g.disc){x.beginPath();x.arc(c.width/2,130,g.trim[2]/2*k,0,2*Math.PI);x.moveTo(c.width/2+g.hole/2*k,130);x.arc(c.width/2,130,g.hole/2*k,0,2*Math.PI);x.clip("evenodd")}
+    render(x,k);b.setAttribute("aria-pressed",S.mPart===keep)})}finally{S.mPart=keep}
+},120)}
+$("#gal").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.mPart=b.dataset.p;vis();save();draw()};
 function ui(g){
+  gallery();
   if(g.mus) return mUi(g);
   const px=v=>Math.round(v/25.4*DPI);
   $("#dims").textContent=`${fmt(g.W)} × ${fmt(g.H)} mm`;
@@ -983,8 +1008,8 @@ async function readFolder(list){
       for(const p of ["cd","vinyl"]){delete IMG[`m-${p}-front`];delete S.t[`m-${p}-front`]}
       S.mFit=Math.abs(im.width/im.height-1)>.05?"blur":"cover"}
     else if(aud.length) AL.cover=null;
-    const n=tracks().length;AL.info=`${src?"Cover „"+AL.cover.fname+"“":"Kein Cover gefunden"} · ${n} Titel${S.aLyrics?" · Songtexte":""}`;
-    toast(src?`Gelesen: Cover und ${n} Titel. Bitte Angaben prüfen.`:"Kein Cover gefunden – bitte bei „Front-Cover“ wählen.");
+    const n=tracks().length;AL.info=`${src?"Cover „"+AL.cover.fname+"“":"Kein Cover gefunden"} ${n?` · ${n} Titel`:""}${S.aLyrics?" · Songtexte":""}`;
+    toast(src?aud.length||txt.length?`Gelesen: Cover und ${n} Titel. Bitte Angaben prüfen.`:"Fertig: Alle Bilder wurden aus dem Front-Cover erstellt."+(S.aArtist||S.aAlbum||n?" Bitte prüfen, ob Künstler, Album und Titel noch dazu passen.":""):"Kein Cover gefunden – bitte bei „Front-Cover“ wählen.");
   }catch(e){AL.info="";toast("Ordner konnte nicht gelesen werden: "+e.message)}
   vis();save();draw();
 }

@@ -36,6 +36,7 @@ Die APK wird bei jeder Änderung automatisch von GitHub gebaut (`.github/workflo
 
 ### CD & Vinyl (elasticStage)
 
+- **Nur das Front-Cover genügt:** Alle anderen Bilder entstehen daraus automatisch und erscheinen sofort in der Übersicht
 - **Ordner auslesen:** Cover und Musikdateien wählen – Künstler, Album, Titel, Dauer und Songtexte kommen aus den Datei-Tags (MP3, FLAC, WAV, M4A) oder den Dateinamen
 - **Alle Bilder automatisch:** CD mit Front, Back, Landscape (Querformat) und CD-Scheibe; Vinyl mit Front, Back, Landscape, Label A/B und Innenhülle; auf Wunsch dazu ein 12-seitiges Booklet (Doppel- oder Einzelseiten)
 - Alles zusammen als ZIP speichern; jedes Motiv lässt sich durch ein eigenes Bild ersetzen
