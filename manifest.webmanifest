@@ -1,6 +1,6 @@
 {
-  "name": "OneBerlin Studio",
-  "short_name": "OneBerlin Studio",
+  "name": "MediaStudio",
+  "short_name": "MediaStudio",
   "description": "Cover, Bilder und Musik von OneBerlinMedia.",
   "lang": "de",
   "start_url": "./",

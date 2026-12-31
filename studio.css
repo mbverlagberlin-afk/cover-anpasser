@@ -1,4 +1,4 @@
-/* OneBerlin Studio – gemeinsames Aussehen: Weiß, Berlin-Rot, Schwarz wie im Logo */
+/* MediaStudio – gemeinsames Aussehen: Weiß, Berlin-Rot, Schwarz wie im Logo */
 html:root,html:root[data-theme]{color-scheme:light;--bg:#fff;--ink:#17181c;--mute:#5d606b;--zone:#fff;--line:#dcdde2;--acc:#c4161c;--acc2:#c4161c;--sel:#fbe9ea;--night:#17181c;--desk:#eeeef0}
 html body{background:var(--desk);font-family:Archivo,Inter,system-ui,sans-serif}
 body h1,body h2,body h3{font-family:Archivo,Inter,sans-serif;font-weight:800;font-stretch:110%;letter-spacing:-.01em}
