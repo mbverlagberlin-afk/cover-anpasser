@@ -1,13 +1,13 @@
 {
-  "name": "Cover-Anpasser für Buch, CD & Vinyl",
-  "short_name": "Cover-Anpasser",
-  "description": "Buchcover für Bookmundo sowie CD- und Vinyl-Artwork für elasticStage druckfertig machen.",
+  "name": "OneBerlin Studio",
+  "short_name": "OneBerlin Studio",
+  "description": "Cover, Bilder und Musik von OneBerlinMedia.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#1240e0",
+  "theme_color": "#17181c",
   "icons": [
     {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
     {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},

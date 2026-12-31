@@ -1,0 +1,17 @@
+/* OneBerlin Studio – gemeinsames Aussehen: Weiß, Berlin-Rot, Schwarz wie im Logo */
+html:root,html:root[data-theme]{color-scheme:light;--bg:#fff;--ink:#17181c;--mute:#5d606b;--zone:#fff;--line:#dcdde2;--acc:#c4161c;--acc2:#c4161c;--sel:#fbe9ea;--night:#17181c;--desk:#eeeef0}
+html body{background:var(--desk);font-family:Archivo,Inter,system-ui,sans-serif}
+body h1,body h2,body h3{font-family:Archivo,Inter,sans-serif;font-weight:800;font-stretch:110%;letter-spacing:-.01em}
+body button,body input,body select,body textarea,body .btn{font-family:Archivo,Inter,system-ui,sans-serif;border-radius:4px}
+body .seg{border-radius:4px}body .seg button{border-radius:0}
+body section.card,body details.card{background:#fff;border:1px solid var(--line);border-radius:4px}
+body section.card h2{border-bottom:2px solid var(--ink);padding-bottom:8px}
+body .num{border-radius:2px;background:var(--night)}
+body button:not(:disabled):hover{filter:brightness(.95)}
+body #bar{background:#fff;border-bottom:1px solid var(--line);max-width:none}
+body #set,body #list:not(ul){background:#fff}
+body #app #list{background:var(--night);color:#fff}
+body #app #list button{background:#26272d;border-color:#3a3b43;color:#fff}
+body #app #list button[aria-current=true]{outline-color:#ff3b41}
+body #stage #empty,body main #empty{background:#fff;border:1px solid var(--line);border-radius:4px}
+body #msg{border-radius:4px}
