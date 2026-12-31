@@ -26,7 +26,7 @@ label{font-size:14px;font-weight:500;display:block;color:var(--mute)}label.c{dis
 #empty{border:2px dashed var(--line);border-radius:10px;min-height:min(60vh,460px);display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;gap:6px}#empty svg{width:min(330px,70vw);margin-bottom:16px}#empty b{font:600 22px "Space Grotesk",sans-serif}#empty p{margin:0;color:var(--mute);max-width:46ch}
 body.drag #empty,body.drag .card{outline:3px solid var(--acc2)}
 #msg{background:var(--ink);color:var(--bg);border-radius:8px;padding:12px 16px;margin-bottom:14px;white-space:pre-line;overflow-wrap:anywhere}
-#list{list-style:none;margin:10px 0 0;padding:0;max-height:52vh;overflow:auto;background:var(--bg);border-radius:8px}
+#list{list-style:none;margin:10px 0 0;padding:0;background:var(--bg);border-radius:8px}
 #list li{display:flex;gap:10px;align-items:center;padding:8px;border-bottom:1px solid var(--line)}#list li.s{background:var(--sel)}
 #list button{all:unset;cursor:pointer;flex:1;overflow-wrap:anywhere}#list button:focus-visible{outline:3px solid var(--acc2)}#list strong,#list span{display:block}#list strong{font-weight:600}#list span{font-size:13px;color:var(--mute)}#list .m{color:var(--warn)}
 .th{width:50px;height:50px;flex:none;object-fit:cover;border-radius:4px}
@@ -36,21 +36,26 @@ audio{width:100%;margin-top:16px}.bad{border:2px solid var(--warn)}.hint{font-si
 #raw{width:100%;border-collapse:collapse;font-size:14px}#raw td{padding:6px 8px 6px 0;border-top:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere;white-space:pre-wrap}#raw td:first-child{width:34%;font-weight:600}
 summary{cursor:pointer;font-weight:600;padding:10px 0}footer{max-width:1400px;margin:0 auto;padding:4px 16px 30px;font-size:13px;color:var(--mute)}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}@media(max-width:560px){#cov{grid-template-columns:minmax(0,1fr)}}
-</style></head><body>
+#bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);max-width:1400px;margin:auto}#out{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto}#out[hidden]{display:none}#out label{display:flex;gap:6px;align-items:center}#out select{width:auto}#outI{font-size:13px;color:var(--mute);max-width:30ch}
+body.in header{display:none}
+body.in{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}body.in #bar{width:100%;margin:0 auto}body.in main{flex:1;min-height:0;width:100%}body.in main>div{overflow:auto;min-height:0;min-width:0}body.in footer{display:none}
+@media(max-width:900px){body.in{height:auto;overflow:auto}body.in main>div{overflow:visible}}
+</style></head><body><script>if(self!==top)document.body.classList.add('in')</script>
 <header><div class="in"><h1>Musik-Anpasser</h1><p><a href="../">Zum Cover-Anpasser für Buch, CD &amp; Vinyl</a></p></div></header>
 <input type="file" id="iAdd" multiple hidden accept=".mp3,.wav,.aif,.aiff,.flac,.m4a,.mp4,image/*"><input type="file" id="iDir" webkitdirectory hidden><input type="file" id="iImg" multiple hidden accept="image/*"><input type="file" id="iOne" hidden accept="image/*">
+<div id="bar"><button class="p" id="bAdd">Songs und Cover öffnen</button><button id="bDir">Ordner öffnen</button><button id="bImg" hidden>Cover öffnen</button><button id="bUndo" hidden disabled>Rückgängig</button><div id="out" hidden><span id="outI"></span><label>Dateiname<select id="oTpl"><option value="">Unverändert</option><option value="{artist} - {title}">Künstler - Titel</option><option value="{track} - {title}">Nummer - Titel</option><option value="{track} - {artist} - {title}">Nummer - Künstler - Titel</option></select></label><button id="bCsv">Liste als CSV</button><button id="bOver" hidden>Originale überschreiben</button><button class="p" id="bZip">Fertige Songs speichern</button></div></div>
 <main><div>
-<section class="card"><h2><span class="num">1</span>Songs und Cover</h2><button class="p big" id="bAdd">Songs und Cover auswählen</button><div class="row t"><button id="bDir">Ordner</button><button id="bImg" hidden>Nur Cover</button><button id="bUndo" hidden disabled>Rückgängig</button></div><p class="hint">MP3, WAV, AIFF, FLAC, M4A und Bilder. Titel, Künstler und Genre werden aus Cover und Dateiname gelesen.</p></section>
+
 <div id="msg" role="status" hidden></div>
 <section class="card" id="work" hidden><h2 id="cnt"></h2><div class="row" style="justify-content:space-between"><label class="c"><input type="checkbox" id="all">Alle auswählen</label><button id="bDel">Entfernen</button></div><ul id="list"></ul></section>
-<section class="card" id="out" hidden><h2><span class="num">3</span>Speichern</h2><button class="p big" id="bZip">Fertige Dateien herunterladen</button><p class="hint" id="outI"></p><label>Dateiname<select id="oTpl"><option value="">Unverändert</option><option value="{artist} - {title}">Künstler - Titel</option><option value="{track} - {title}">Nummer - Titel</option><option value="{track} - {artist} - {title}">Nummer - Künstler - Titel</option></select></label><div class="row t"><button id="bOver" hidden>Originale überschreiben</button><button id="bCsv">Liste als CSV</button></div></section>
+
 <details class="card" id="auto"><summary>Vorgaben und Automatik (nicht nötig)</summary><p class="hint">Einmal eintragen, dann füllen sie bei jedem Song die leeren Felder. Das Genre hier wird genommen, wenn keines im Cover oder Titel steht.</p><div class="grid" id="pro"></div>
 <label class="c"><input type="checkbox" id="oAuto">Bei jedem Hochladen anwenden</label><label class="c"><input type="checkbox" id="oName">Leere Titel aus dem Dateinamen füllen</label><label class="c"><input type="checkbox" id="oOver">Vorhandene Angaben ersetzen</label>
 <div class="grid"><label class="f">Cover-Form<select id="oFit"><option value="crop">Quadratisch zuschneiden</option><option value="pad">Ganz zeigen, mit Rand</option><option value="keep">Bild nicht verändern</option></select></label><label>Cover höchstens<select id="oSize"><option value="3000">3000 × 3000</option><option value="1400">1400 × 1400</option><option value="1000">1000 × 1000</option><option value="600">600 × 600</option></select></label><label>Erster ISRC<input id="oIsrc" placeholder="DEABC2600001"></label></div>
 <div class="row" id="autoB"><button class="p" id="aPro">Vorgaben anwenden</button><button id="aNum">Durchnummerieren</button><button id="aIsrc">ISRC fortlaufend</button><button id="aCov">Alle Cover anpassen</button></div><p class="hint">Gilt für die ausgewählten Songs, wenn mehrere ausgewählt sind, sonst für alle.</p></details>
 </div><div>
 <section id="empty"><svg viewBox="0 0 400 250" aria-hidden="true"><circle cx="245" cy="125" r="110" fill="#111"/><g fill="none" stroke="#3a3a3a" stroke-width="1.5"><circle cx="245" cy="125" r="98"/><circle cx="245" cy="125" r="86"/><circle cx="245" cy="125" r="74"/><circle cx="245" cy="125" r="62"/></g><path d="M245 125 330 50A113 113 0 0 1 352 92z" fill="#4a4a4a" opacity=".55"/><circle cx="245" cy="125" r="42" fill="#1240e0"/><circle cx="245" cy="125" r="6" fill="#fff"/><path d="M20 12h220v224H20z" fill="#fff" stroke="#c5cdea"/><path d="M232 12h8v224h-8z" fill="#d8d8d0"/><path d="M20 160h212v76H20z" fill="#1240e0"/><g fill="#111"><path d="M42 40h120v16H42zM42 66h80v10H42z"/></g><path d="M126 198v-88m-32 34 32-34 32 34" fill="none" stroke="#111" stroke-width="14"/></svg><b>Songs und Cover hier hineinziehen</b><p>Danach nur kurz prüfen und speichern. Nichts wird hochgeladen, alles bleibt auf deinem Gerät.</p></section>
-<section class="card" id="ed" hidden><h2><span class="num">2</span><span id="edT"></span></h2>
+<section class="card" id="ed" hidden><h2><span id="edT"></span></h2>
 <div id="cov"><img id="big" alt="Cover"><div><button class="p big" id="bRead">Aus Cover und Titel auslesen</button><button id="bStop" hidden>Anhalten</button><p class="hint" id="covI"></p><div class="row"><button id="bOne">Cover wählen</button><button id="bFix">Größe anpassen</button><button id="bSaveC">Cover speichern</button><button id="bNoC">Cover entfernen</button></div></div></div>
 <div class="grid" id="fld"></div><datalist id="gl"></datalist><div id="seen" hidden></div><audio id="au" controls></audio>
 <details><summary>Weitere Angaben</summary><div class="grid" id="fld2"></div></details>
@@ -420,7 +425,7 @@ const plain=l=>[...l].map(f=>({file:f,path:f.webkitRelativePath||f.name}));
 for(const i of['iAdd','iDir','iImg'])$(i).onchange=e=>{const l=plain(e.target.files);e.target.value='';take(l)};
 async function hw(h,path=''){if(h.kind==='file')return[{file:await h.getFile(),h,path:path+h.name}];const o=[];for await(const c of h.values())if(c.kind==='directory'||isAu(c.name)||isImg(c.name))o.push(...await hw(c,path+h.name+'/'));return o}
 async function ew(e){if(e.isFile)return[{file:await new Promise((a,b)=>e.file(a,b)),path:e.fullPath}];const r=e.createReader(),o=[];for(;;){const l=await new Promise((a,b)=>r.readEntries(a,b));if(!l.length)return o;for(const c of l)o.push(...await ew(c))}}
-const local=self===top&&'showOpenFilePicker'in self; // als eigene Datei geöffnet: direktes Überschreiben möglich
+const local=own()&&'showOpenFilePicker'in self; // als eigene Datei geöffnet: direktes Überschreiben möglich
 const via=(fn,inp)=>async()=>{if(!local)return $(inp).click();try{const r=await fn(),o=[];for(const h of[].concat(r))o.push(...await hw(h));take(o)}catch(e){if(e.name!=='AbortError')$(inp).click()}};
 $('bAdd').onclick=via(()=>showOpenFilePicker({multiple:true}),'iAdd');$('bDir').onclick=via(()=>showDirectoryPicker({mode:'readwrite'}),'iDir');
 let dragN=0;addEventListener('dragenter',()=>{dragN++;document.body.classList.add('drag')});addEventListener('dragleave',()=>{if(--dragN<=0){dragN=0;document.body.classList.remove('drag')}});addEventListener('dragover',e=>e.preventDefault());
@@ -430,8 +435,9 @@ addEventListener('drop',async e=>{e.preventDefault();dragN=0;document.body.class
 // --- Speichern ---
 const build=t=>Core.write(t.r,t.v,t.pic===t.r.pic?undefined:t.pic);
 function names(l){const T=$('oTpl').value,seen=new Map;return l.map(t=>{const ext=t.name.match(/\.[^.]+$/)?.[0]||'';let n=T&&t.v.title?T.replace(/\{(\w+)\}/g,(_,k)=>k==='track'?(t.v.track?t.v.track.padStart(2,'0'):''):t.v[k]).replace(/^[\s-]+|[\s-]+$/g,''):stem(t.name);n=n.replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').slice(0,150)||'Song';let f=n+ext,i=2;while(seen.has(f.toLowerCase()))f=`${n} (${i++})${ext}`;seen.set(f.toLowerCase());return f})}
+function own(){try{return self===top||top.location.origin===location.origin}catch{return false}} // auch als Reiter im Programm
 async function give(blob,name){if(saver){await saver.save({filename:name,data:blob});return}
- if(self!==top)throw Error('Speichern ist in dieser Ansicht nicht möglich. Öffne die Seite im Chrome-Browser und lade sie neu.');
+ if(!own())throw Error('Speichern ist in dieser Ansicht nicht möglich. Öffne die Seite im Chrome-Browser und lade sie neu.');
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
 const why=e=>e.code==='declined'?'Speichern abgebrochen.':'Speichern hat nicht geklappt: '+(e.message||e.code);
 const lock=async fn=>{if(busy)return;busy=true;try{await fn()}catch(e){say(why(e))}finally{busy=false;list()}};

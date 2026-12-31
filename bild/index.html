@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bilder anpassen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0b10,#e8ebf5);--mute:light-dark(#5a6072,#9aa1b8);--zone:light-dark(#eef2ff,#141a30);--line:light-dark(#d5dbef,#263056);--acc:#1240e0}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;height:100vh;height:100dvh;display:flex;flex-direction:column}
+button,select,input,textarea{font:600 14px Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:8px 12px}
+button{cursor:pointer}button.p{background:var(--acc);border-color:var(--acc);color:#fff}button:disabled{opacity:.45;cursor:default}
+input,select,textarea{width:100%;font-weight:400}input[type=range]{padding:0;border:0;min-height:30px;accent-color:var(--acc)}input[type=color]{padding:3px;height:40px}input[type=checkbox]{width:20px;min-height:0;height:20px;accent-color:var(--acc)}
+#bar{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);align-items:center}#bar .sp{flex:1}
+#app{flex:1;min-height:0;display:grid;grid-template-columns:190px minmax(0,1fr) 320px}
+#list{overflow:auto;background:var(--zone);padding:10px;display:flex;flex-direction:column;gap:10px}
+#list button{padding:5px;display:block;text-align:center;font-weight:400;font-size:12px;overflow-wrap:anywhere}#list button[aria-current=true]{outline:3px solid var(--acc)}#list img{display:block;width:100%;height:110px;object-fit:contain}
+#stage{min-width:0;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;padding:18px;flex-direction:column;gap:8px}
+#view{flex:1;min-height:0;width:100%;position:relative}
+canvas{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;touch-action:none;cursor:grab;box-shadow:0 4px 22px rgba(0,0,0,.28);background:repeating-conic-gradient(#ccc 0 25%,#fff 0 50%) 0 0/20px 20px}
+#info{color:var(--mute);font-size:13px;margin:0}
+#empty{border:2px dashed var(--line);border-radius:12px;padding:50px 24px;text-align:center;max-width:520px}#empty b{display:block;font-size:21px;margin-bottom:6px}
+#set{overflow:auto;border-left:1px solid var(--line);padding:4px 14px 30px}
+h3{font-size:15px;margin:18px 0 8px;border-bottom:1px solid var(--line);padding-bottom:5px}
+label{display:block;font-size:13px;color:var(--mute);margin-top:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two>button{margin-top:8px}
+body.drag #stage{outline:3px dashed var(--acc);outline-offset:-8px}
+@media(max-width:850px){body{height:auto}#app{grid-template-columns:minmax(0,1fr)}#list{flex-direction:row;order:0}#list button{width:110px;flex:none}#view{height:55vh;flex:none}#set{border:0}}
+</style></head><body>
+<div id="bar"><button class="p" id="bAdd">Bilder öffnen</button><button id="bDel" disabled>Bild entfernen</button><span class="sp"></span><button id="bSave" class="p" disabled>Dieses Bild speichern</button><button id="bAll" disabled>Alle speichern (ZIP)</button></div>
+<input type="file" id="file" accept="image/*" multiple hidden>
+<div id="app">
+<nav id="list" aria-label="Ihre Bilder"></nav>
+<div id="stage"><div id="empty"><b>Bilder hier hineinziehen</b>oder oben auf „Bilder öffnen“ klicken. Nichts wird hochgeladen.</div><div id="view" hidden><canvas id="cv"></canvas></div><p id="info" hidden></p></div>
+<aside id="set" hidden>
+<h3>Größe</h3>
+<select id="preset"><option value="0">Originalgröße</option><option value="c">Eigene Größe</option><optgroup label="Instagram"><option value="1080x1350">Beitrag hoch · 1080 × 1350 Pixel</option><option value="1080x1440">Profilraster 3:4 · 1080 × 1440 Pixel</option><option value="1080x1080">Beitrag quadratisch · 1080 × 1080 Pixel</option><option value="1080x566">Beitrag quer · 1080 × 566 Pixel</option><option value="1080x1920">Story / Reel · 1080 × 1920 Pixel</option><option value="320x320">Profilbild · 320 × 320 Pixel</option></optgroup><optgroup label="Facebook"><option value="1200x630">Beitrag · 1200 × 630 Pixel</option><option value="1080x1350">Beitrag hoch · 1080 × 1350 Pixel</option><option value="851x315">Titelbild Seite · 851 × 315 Pixel</option><option value="1920x1005">Veranstaltung · 1920 × 1005 Pixel</option><option value="1640x856">Gruppe Titelbild · 1640 × 856 Pixel</option><option value="1080x1920">Story · 1080 × 1920 Pixel</option><option value="720x720">Profilbild · 720 × 720 Pixel</option></optgroup><optgroup label="YouTube"><option value="1280x720">Vorschaubild · 1280 × 720 Pixel</option><option value="2560x1440">Kanalbanner · 2560 × 1440 Pixel</option><option value="800x800">Kanalbild · 800 × 800 Pixel</option><option value="1080x1920">Shorts · 1080 × 1920 Pixel</option></optgroup><optgroup label="TikTok, Pinterest, X, LinkedIn, WhatsApp"><option value="1080x1920">TikTok Video · 1080 × 1920 Pixel</option><option value="1000x1500">Pinterest Pin · 1000 × 1500 Pixel</option><option value="1500x500">X Titelbild · 1500 × 500 Pixel</option><option value="1600x900">X Beitrag · 1600 × 900 Pixel</option><option value="1200x627">LinkedIn Beitrag · 1200 × 627 Pixel</option><option value="1584x396">LinkedIn Profilbanner · 1584 × 396 Pixel</option><option value="1080x1920">WhatsApp Status · 1080 × 1920 Pixel</option><option value="640x640">WhatsApp Profilbild · 640 × 640 Pixel</option></optgroup><optgroup label="Musik"><option value="3000x3000">Albumcover Streaming/Spotify · 3000 × 3000 Pixel</option><option value="4000x4000">Albumcover groß · 4000 × 4000 Pixel</option><option value="1400x1400">Radio / Podcast klein · 1400 × 1400 Pixel</option><option value="2660x1140">Spotify Künstler-Kopfbild · 2660 × 1140 Pixel</option><option value="121x120mm">CD Booklet-Cover · 121 × 120 mm</option><option value="150x118mm">CD Rückeneinleger · 150 × 118 mm</option><option value="120x120mm">CD Label · 120 × 120 mm</option><option value="315x315mm">Vinyl 12 Zoll Hülle · 315 × 315 mm</option><option value="183x183mm">Vinyl 7 Zoll Hülle · 183 × 183 mm</option><option value="100x100mm">Vinyl Label · 100 × 100 mm</option></optgroup><optgroup label="Bücher"><option value="1600x2560">E-Book Cover · 1600 × 2560 Pixel</option><option value="120x190mm">Taschenbuch 12 × 19 · 120 × 190 mm</option><option value="135x215mm">Buch 13,5 × 21,5 · 135 × 215 mm</option><option value="148x210mm">Buch 14,8 × 21 (A5) · 148 × 210 mm</option><option value="170x220mm">Buch 17 × 22 · 170 × 220 mm</option><option value="152.4x228.6mm">Buch 6 × 9 Zoll · 152,4 × 228,6 mm</option><option value="3000x3000">Hörbuchcover · 3000 × 3000 Pixel</option></optgroup><optgroup label="Druck DIN"><option value="841x1189mm">A0 · 841 × 1189 mm</option><option value="594x841mm">A1 · 594 × 841 mm</option><option value="420x594mm">A2 · 420 × 594 mm</option><option value="297x420mm">A3 · 297 × 420 mm</option><option value="210x297mm">A4 · 210 × 297 mm</option><option value="148x210mm">A5 · 148 × 210 mm</option><option value="105x148mm">A6 · 105 × 148 mm</option><option value="99x210mm">DIN lang · 99 × 210 mm</option></optgroup><optgroup label="Werbung und Büro"><option value="85x55mm">Visitenkarte · 85 × 55 mm</option><option value="105x148mm">Flyer A6 · 105 × 148 mm</option><option value="148x210mm">Flyer A5 · 148 × 210 mm</option><option value="148x105mm">Postkarte · 148 × 105 mm</option><option value="500x700mm">Plakat 50 × 70 · 500 × 700 mm</option><option value="700x1000mm">Plakat 70 × 100 · 700 × 1000 mm</option><option value="850x2000mm">Roll-up 85 × 200 · 850 × 2000 mm</option><option value="215.9x279.4mm">US Letter · 215,9 × 279,4 mm</option></optgroup><optgroup label="Fotoabzug"><option value="89x127mm">9 × 13 · 89 × 127 mm</option><option value="102x152mm">10 × 15 · 102 × 152 mm</option><option value="127x178mm">13 × 18 · 127 × 178 mm</option><option value="152x203mm">15 × 20 · 152 × 203 mm</option><option value="203x305mm">20 × 30 · 203 × 305 mm</option><option value="305x457mm">30 × 45 · 305 × 457 mm</option><option value="35x45mm">Passbild · 35 × 45 mm</option></optgroup><optgroup label="Bildschirm und Website"><option value="1280x720">HD · 1280 × 720 Pixel</option><option value="1920x1080">Full HD · 1920 × 1080 Pixel</option><option value="2560x1440">2K · 2560 × 1440 Pixel</option><option value="3840x2160">4K · 3840 × 2160 Pixel</option><option value="1920x600">Website Kopfbild · 1920 × 600 Pixel</option><option value="1200x630">Beitragsbild · 1200 × 630 Pixel</option><option value="1170x2532">Handy-Hintergrund · 1170 × 2532 Pixel</option><option value="512x512">Favicon · 512 × 512 Pixel</option></optgroup><optgroup label="Werbebanner"><option value="300x250">Rectangle · 300 × 250 Pixel</option><option value="336x280">Großes Rectangle · 336 × 280 Pixel</option><option value="728x90">Leaderboard · 728 × 90 Pixel</option><option value="970x250">Billboard · 970 × 250 Pixel</option><option value="300x600">Halbe Seite · 300 × 600 Pixel</option><option value="160x600">Skyscraper · 160 × 600 Pixel</option><option value="320x50">Handy-Banner · 320 × 50 Pixel</option><option value="320x100">Handy-Banner groß · 320 × 100 Pixel</option><option value="468x60">Banner · 468 × 60 Pixel</option></optgroup><optgroup label="Shop und Apps"><option value="1200x1200">Shop-Produktbild · 1200 × 1200 Pixel</option><option value="2000x2000">Amazon Produktbild · 2000 × 2000 Pixel</option><option value="1600x1600">eBay Produktbild · 1600 × 1600 Pixel</option><option value="512x512">Play Store Symbol · 512 × 512 Pixel</option><option value="1024x500">Play Store Vorstellungsgrafik · 1024 × 500 Pixel</option><option value="1080x1920">Play Store Handy-Bildschirmfoto · 1080 × 1920 Pixel</option><option value="1024x1024">App Store Symbol · 1024 × 1024 Pixel</option><option value="1290x2796">App Store iPhone-Bildschirmfoto · 1290 × 2796 Pixel</option></optgroup></select>
+<div class="two"><label>Einheit<select id="unit"><option value="px">Pixel</option><option value="mm">Millimeter</option><option value="cm">Zentimeter</option><option value="in">Zoll</option></select></label><label>Auflösung (DPI)<select id="dpi"><option>72</option><option>96</option><option>150</option><option>200</option><option selected>300</option><option>600</option></select></label></div>
+<div class="two"><label>Breite<input type="number" id="w" step="any"></label><label>Höhe<input type="number" id="h" step="any"></label></div>
+<button id="swap" style="width:100%;margin-top:8px">Hoch / Quer tauschen</button>
+<h3>Ausschnitt</h3>
+<div class="two"><button id="fill">Fläche füllen</button><button id="fit">Ganzes Bild</button></div>
+<label>Vergrößern / Verkleinern<input type="range" id="z" min="10" max="500"></label>
+<p style="margin:2px 0;font-size:13px;color:var(--mute)">Zum Verschieben das Bild mit der Maus ziehen.</p>
+<div class="two"><button id="rot">Drehen</button><button id="flip">Spiegeln</button></div>
+<label>Randfarbe<input type="color" id="bg"></label>
+<h3>Farbe und Licht</h3>
+<label>Helligkeit<input type="range" id="br" min="40" max="180"></label>
+<label>Kontrast<input type="range" id="co" min="40" max="180"></label>
+<label>Farbstärke<input type="range" id="sa" min="0" max="200"></label>
+<label>Unschärfe<input type="range" id="bl" min="0" max="40"></label>
+<h3>Text auf dem Bild</h3>
+<textarea id="txt" rows="2" placeholder="Text eingeben (mit der Maus verschiebbar)"></textarea>
+<div class="two"><label>Schrift<select id="font"><option value="Inter,Arial,sans-serif">Modern</option><option value="'Anton',Impact,sans-serif">Plakat</option><option value="Georgia,'Times New Roman',serif">Klassisch</option><option value="'Brush Script MT',cursive">Handschrift</option></select></label><label>Farbe<input type="color" id="tc"></label></div>
+<label>Schriftgröße<input type="range" id="ts" min="2" max="30" step=".5"></label>
+<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="sh"> Schatten (besser lesbar)</label>
+<h3>Speichern als</h3>
+<div class="two"><select id="type"><option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select><select id="q"><option value="0.95">Beste Qualität</option><option value="0.85">Gute Qualität</option><option value="0.7">Kleine Datei</option></select></div>
+<div class="two"><button id="toAll">Für alle übernehmen</button><button id="reset">Zurücksetzen</button></div>
+</aside>
+</div>
+<script>
+const $=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d');
+let imgs=[],cur=-1;
+const def=img=>({w:img.naturalWidth,h:img.naturalHeight,preset:'0',unit:'px',dpi:300,mode:'fill',z:1,x:0,y:0,rot:0,flip:false,bg:'#ffffff',br:100,co:100,sa:100,bl:0,txt:'',font:'Inter,Arial,sans-serif',tc:'#ffffff',ts:8,tx:.5,ty:.85,sh:true,type:'image/jpeg',q:'0.95'});
+const it=()=>imgs[cur];
+let box=null; // Lage des Textes für das Ziehen
+function paint(c,item,W,H,scale){
+  const s=item.s,img=item.img;c.save();c.clearRect(0,0,W,H);
+  if(!(s.mode==='fit'&&s.type!=='image/jpeg'&&s.bg==='#ffffff')){c.fillStyle=s.bg;c.fillRect(0,0,W,H)}
+  const turned=s.rot%180!==0,iw=turned?img.naturalHeight:img.naturalWidth,ih=turned?img.naturalWidth:img.naturalHeight;
+  const base=s.mode==='fill'?Math.max(W/iw,H/ih):Math.min(W/iw,H/ih),k=base*s.z;
+  c.save();c.filter=`brightness(${s.br}%) contrast(${s.co}%) saturate(${s.sa}%) blur(${s.bl*scale}px)`;
+  c.translate(W/2+s.x*W,H/2+s.y*H);c.scale(s.flip?-1:1,1);c.rotate(s.rot*Math.PI/180);c.imageSmoothingQuality='high';
+  c.drawImage(img,-img.naturalWidth*k/2,-img.naturalHeight*k/2,img.naturalWidth*k,img.naturalHeight*k);c.restore();
+  let b=null;
+  if(s.txt.trim()){
+    const size=Math.min(W,H)*s.ts/100,lines=s.txt.split('\n'),lh=size*1.15;
+    c.font=`700 ${size}px ${s.font}`;c.textAlign='center';c.textBaseline='middle';c.fillStyle=s.tc;
+    if(s.sh){c.shadowColor='rgba(0,0,0,.75)';c.shadowBlur=size*.18;c.shadowOffsetY=size*.05}
+    let mw=0;lines.forEach((l,i)=>{const y=s.ty*H+(i-(lines.length-1)/2)*lh;c.fillText(l,s.tx*W,y);mw=Math.max(mw,c.measureText(l).width)});
+    b={x:s.tx*W-mw/2,y:s.ty*H-lines.length*lh/2,w:mw,h:lines.length*lh};
+  }
+  c.restore();return b;
+}
+function draw(){
+  if(!it())return;const s=it().s,scale=Math.min(1,1400/Math.max(s.w,s.h));
+  cv.width=Math.max(1,Math.round(s.w*scale));cv.height=Math.max(1,Math.round(s.h*scale));
+  box=paint(cx,it(),cv.width,cv.height,scale);
+  $('info').textContent=`${it().name} · Original ${it().img.naturalWidth} × ${it().img.naturalHeight} · wird gespeichert als ${s.w} × ${s.h} Pixel`;
+}
+const PER={mm:25.4,cm:2.54,in:1},clamp=v=>Math.min(12000,Math.max(16,Math.round(v)||16));
+function fields(){
+  const s=it().s;for(const k of['w','h'])if(document.activeElement!==$(k))$(k).value=s.unit==='px'?s[k]:+(s[k]/s.dpi*PER[s.unit]).toFixed(2);
+  for(const k of['preset','unit','dpi','bg','br','co','sa','bl','txt','font','tc','ts','type','q'])if(document.activeElement!==$(k)||k==='preset')$(k).value=s[k];
+  $('z').value=Math.round(s.z*100);$('sh').checked=s.sh;$('fill').className=s.mode==='fill'?'p':'';$('fit').className=s.mode==='fit'?'p':'';
+}
+function ui(){
+  const on=cur>=0;$('empty').hidden=on;for(const k of['view','info','set'])$(k).hidden=!on;for(const k of['bDel','bSave','bAll'])$(k).disabled=!on;
+  $('list').replaceChildren(...imgs.map((m,i)=>{const b=document.createElement('button'),p=new Image();p.src=m.url;p.alt='';b.append(p,m.name);b.setAttribute('aria-current',i===cur);b.onclick=()=>{cur=i;ui()};return b}));
+  if(on){fields();draw()}
+}
+async function add(files){
+  for(const f of files){if(!f.type.startsWith('image/'))continue;const url=URL.createObjectURL(f),img=new Image();img.src=url;
+    try{await img.decode()}catch{URL.revokeObjectURL(url);alert(f.name+' kann nicht gelesen werden.');continue}
+    const item={name:f.name,url,img,s:def(img)};imgs.push(item);cur=imgs.length-1}
+  ui();
+}
+$('bAdd').onclick=()=>$('file').click();$('empty').onclick=()=>$('file').click();
+$('file').onchange=e=>{const l=[...e.target.files];e.target.value='';add(l)};
+addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('drag')});addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('drag')});
+addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('drag');add([...e.dataTransfer.files])});
+addEventListener('paste',e=>add([...e.clipboardData.files]));
+$('bDel').onclick=()=>{URL.revokeObjectURL(it().url);imgs.splice(cur,1);cur=Math.min(cur,imgs.length-1);ui()};
+const set=o=>{Object.assign(it().s,o);fields();draw()};
+for(const k of['br','co','sa','bl','ts'])$(k).oninput=e=>set({[k]:+e.target.value});
+for(const k of['txt','font','tc','bg','type','q'])$(k).oninput=e=>set({[k]:e.target.value});
+$('sh').onchange=e=>set({sh:e.target.checked});$('z').oninput=e=>set({z:e.target.value/100});
+for(const k of['w','h'])$(k).onchange=e=>{const s=it().s,v=+e.target.value;set({[k]:clamp(s.unit==='px'?v:v/PER[s.unit]*s.dpi),preset:'c'})};
+const sized=v=>{const s=it().s,mm=v.endsWith('mm'),[a,b]=v.replace('mm','').split('x').map(Number);
+  return mm?{w:clamp(a/25.4*s.dpi),h:clamp(b/25.4*s.dpi),unit:'mm'}:{w:a,h:b,unit:'px'}};
+$('preset').onchange=e=>{const v=e.target.value;if(v==='0')set({preset:v,unit:'px',w:it().img.naturalWidth,h:it().img.naturalHeight,x:0,y:0,z:1});else if(v==='c')set({preset:v});else set({preset:v,...sized(v),x:0,y:0,z:1})};
+$('unit').onchange=e=>set({unit:e.target.value});
+$('dpi').onchange=e=>{const s=it().s,d=+e.target.value,o={dpi:d};if(s.unit!=='px'){o.w=clamp(s.w*d/s.dpi);o.h=clamp(s.h*d/s.dpi)}set(o)};
+$('swap').onclick=()=>set({w:it().s.h,h:it().s.w,x:0,y:0,preset:'c'});
+$('fill').onclick=()=>set({mode:'fill',z:1,x:0,y:0});$('fit').onclick=()=>set({mode:'fit',z:1,x:0,y:0});
+$('rot').onclick=()=>{const s=it().s,o={rot:(s.rot+90)%360,x:0,y:0};if(s.preset==='0')Object.assign(o,{w:s.h,h:s.w});set(o)};
+$('flip').onclick=()=>set({flip:!it().s.flip});
+$('reset').onclick=()=>{it().s=def(it().img);ui()};
+$('toAll').onclick=()=>{const{x,y,z,rot,flip,...keep}=it().s;for(const m of imgs){Object.assign(m.s,keep);if(keep.preset==='0'){const t=m.s.rot%180!==0;m.s.w=t?m.img.naturalHeight:m.img.naturalWidth;m.s.h=t?m.img.naturalWidth:m.img.naturalHeight}}$('toAll').textContent='Übernommen';setTimeout(()=>$('toAll').textContent='Für alle übernehmen',1500)};
+let drag=null;
+cv.onpointerdown=e=>{const r=cv.getBoundingClientRect(),px=(e.clientX-r.left)*cv.width/r.width,py=(e.clientY-r.top)*cv.height/r.height;
+  const text=box&&px>=box.x&&px<=box.x+box.w&&py>=box.y&&py<=box.y+box.h,s=it().s;drag={text,r,sx:e.clientX,sy:e.clientY,x:text?s.tx:s.x,y:text?s.ty:s.y};cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!drag)return;const x=drag.x+(e.clientX-drag.sx)/drag.r.width,y=drag.y+(e.clientY-drag.sy)/drag.r.height;set(drag.text?{tx:x,ty:y}:{x,y})};
+cv.onpointerup=cv.onpointercancel=()=>drag=null;
+cv.addEventListener('wheel',e=>{e.preventDefault();set({z:Math.min(5,Math.max(.1,it().s.z*(e.deltaY<0?1.05:1/1.05)))})},{passive:false});
+async function withDpi(blob,dpi){
+  const b=new Uint8Array(await blob.arrayBuffer());
+  if(blob.type==='image/jpeg'&&b[2]===0xFF&&b[3]===0xE0){b[13]=1;b[14]=b[16]=dpi>>8;b[15]=b[17]=dpi&255;return new Blob([b],{type:blob.type})}
+  if(blob.type==='image/png'){const c=new Uint8Array(21),v=new DataView(c.buffer),ppm=Math.round(dpi/.0254);v.setUint32(0,9);c.set([112,72,89,115],4);v.setUint32(8,ppm);v.setUint32(12,ppm);c[16]=1;
+    let x=~0;for(let i=4;i<17;i++)x=CRC[(x^c[i])&255]^x>>>8;v.setUint32(17,~x>>>0);return new Blob([b.subarray(0,33),c,b.subarray(33)],{type:blob.type})}
+  return blob;
+}
+async function render(item){
+  const s=item.s,c=document.createElement('canvas');c.width=s.w;c.height=s.h;paint(c.getContext('2d'),item,s.w,s.h,Math.max(1,Math.max(s.w,s.h)/1400));
+  const blob=await new Promise(r=>c.toBlob(r,s.type,+s.q));c.width=c.height=1;if(!blob)throw new Error('zu groß');
+  const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[blob.type];
+  return{blob:await withDpi(blob,s.dpi),name:`${item.name.replace(/\.[^.]+$/,'')}-${s.w}x${s.h}.${ext}`};
+}
+function down(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+const CRC=Array.from({length:256},(_,n)=>{for(let i=0;i<8;i++)n=n&1?n>>>1^0xEDB88320:n>>>1;return n>>>0});
+function zip(files){
+  const enc=new TextEncoder(),out=[],dir=[];let off=0;
+  const hdr=(n,f)=>{const v=new DataView(new ArrayBuffer(n));f(v);return new Uint8Array(v.buffer)};
+  for(const[name,data]of files){
+    let c=~0;for(let i=0;i<data.length;i++)c=CRC[(c^data[i])&255]^c>>>8;c=~c>>>0;const nm=enc.encode(name),at=off;
+    const com=(v,o)=>{v.setUint16(o,20,true);v.setUint16(o+2,0x800,true);v.setUint32(o+6,0x58210000,true);v.setUint32(o+10,c,true);v.setUint32(o+14,data.length,true);v.setUint32(o+18,data.length,true);v.setUint16(o+22,nm.length,true)};
+    out.push(hdr(30,v=>{v.setUint32(0,0x04034b50,true);com(v,4)}),nm,data);off+=30+nm.length+data.length;
+    dir.push(hdr(46,v=>{v.setUint32(0,0x02014b50,true);v.setUint16(4,20,true);com(v,6);v.setUint32(42,at,true)}),nm);
+  }
+  const ds=dir.reduce((a,b)=>a+b.length,0);
+  return new Blob([...out,...dir,hdr(22,v=>{v.setUint32(0,0x06054b50,true);v.setUint16(8,files.length,true);v.setUint16(10,files.length,true);v.setUint32(12,ds,true);v.setUint32(16,off,true)})],{type:'application/zip'});
+}
+$('bSave').onclick=async()=>{try{const r=await render(it());down(r.blob,r.name)}catch{alert('Das Bild ist zu groß zum Speichern. Bitte kleiner wählen.')}};
+$('bAll').onclick=async()=>{const b=$('bAll');b.disabled=true;try{const files=[],used=new Set();
+  for(const[i,m]of imgs.entries()){b.textContent=`Bild ${i+1} von ${imgs.length} …`;const r=await render(m);let n=r.name,k=2;while(used.has(n))n=r.name.replace(/(\.\w+)$/,` ${k++}$1`);used.add(n);files.push([n,new Uint8Array(await r.blob.arrayBuffer())])}
+  down(zip(files),'Bilder.zip')}catch{alert('Ein Bild ist zu groß zum Speichern.')}b.textContent='Alle speichern (ZIP)';b.disabled=false};
+addEventListener('beforeunload',e=>{if(imgs.length)e.preventDefault()});
+document.fonts?.load("700 20px Anton").then(draw);
+</script></body></html>

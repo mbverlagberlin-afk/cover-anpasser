@@ -87,12 +87,17 @@ body.simple #stage{order:1;position:static}
 body.simple #stage>:not(#galBox){display:none}
 body.simple #gal{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:560px){body.simple #gal{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#tabs{flex-basis:100%;display:flex;gap:6px;margin-top:8px}#tabs button{font:600 16px Inter,system-ui,sans-serif;color:#fff;background:rgba(255,255,255,.16);border:0;border-radius:8px;padding:9px 26px;min-height:42px;cursor:pointer}#tabs button[aria-current]{background:#fff;color:var(--acc)}
+body.ext{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}body.ext>main,body.ext>footer,body.ext header p{display:none!important}body.ext>header{padding-top:calc(10px + var(--st));padding-bottom:10px}
+.tabf{flex:1;width:100%;min-height:0;border:0}
+.tabf[hidden]{display:none}
 </style>
 </head>
 <body>
 <header><div class="in">
 <h1>Cover-Anpasser für Buch, CD &amp; Vinyl</h1>
 <p>Buchcover für Bookmundo, CD- und Vinyl-Artwork für elasticStage – in wenigen Klicks druckfertig.</p>
+<nav id="tabs" aria-label="Bereiche"><button data-t="cover" aria-current="page">Cover</button><button data-t="bild">Bilder</button><button data-t="musik">Musik</button></nav>
 </div></header>
 
 <main>
@@ -104,7 +109,7 @@ body.simple #gal{grid-template-columns:repeat(4,minmax(0,1fr))}
 <button data-v="cd" aria-pressed="false">CD</button>
 <button data-v="vinyl" aria-pressed="false">Vinyl</button>
 </div>
-<a class="btn sec" id="toMusic" href="musik/" style="margin-top:10px;text-decoration:none">Musikdateien: Titel, Künstler, Genre und Cover eintragen</a>
+<a class="btn sec" id="toMusic" href="#musik" style="margin-top:10px;text-decoration:none">Musikdateien: Titel, Künstler, Genre und Cover eintragen</a>
 </section>
 
 <div id="musicSide" hidden>
@@ -1124,6 +1129,18 @@ vis();draw();mFonts().then(draw);
 if(!CAP&&"serviceWorker" in navigator&&isSecureContext&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 document.fonts&&document.fonts.ready.then(draw);
 }
+</script>
+<script>
+// Ein Programm mit drei Bereichen; geöffnete Bereiche bleiben geladen, nichts geht beim Wechseln verloren.
+(()=>{const frames={},tabs=document.getElementById("tabs");
+function show(t){if(!/^(bild|musik)$/.test(t))t="cover";
+  for(const b of tabs.children)b.dataset.t===t?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current");
+  if(t!=="cover"&&!frames[t]){const f=document.createElement("iframe");f.className="tabf";f.src=t+"/index.html";f.title=t==="bild"?"Bilder":"Musik";document.body.append(f);frames[t]=f}
+  for(const k in frames)frames[k].hidden=k!==t;document.body.classList.toggle("ext",t!=="cover")}
+tabs.onclick=e=>{const t=e.target.dataset.t;if(t){history.replaceState(null,"",t==="cover"?location.pathname+location.search:"#"+t);show(t)}};
+addEventListener("hashchange",()=>show(location.hash.slice(1)));show(location.hash.slice(1));
+addEventListener("beforeunload",e=>{if(Object.keys(frames).length)e.preventDefault()});
+})();
 </script>
 </body>
 </html>
