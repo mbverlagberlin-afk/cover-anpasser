@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Musik-Anpasser: Titel, Künstler, Genre und Cover</title>
+<meta name="description" content="Liest Titel, Künstler und Genre aus Cover und Dateiname und schreibt sie mit dem Cover in deine Musikdateien. Läuft komplett im Browser.">
+<meta name="theme-color" content="#1240e0"><link rel="icon" href="../icon-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0b10,#e8ebf5);--mute:light-dark(#5a6072,#9aa1b8);--zone:light-dark(#eef2ff,#141a30);--line:light-dark(#d5dbef,#263056);--acc:#1240e0;--acc2:light-dark(#1240e0,#7d9bff);--warn:light-dark(#b42318,#ff8a80);--sel:light-dark(#dbe4ff,#22305f)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.1;margin:0}
+header{background:var(--acc);color:#fff;padding:18px 20px}header .in{max-width:1400px;margin:auto;display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;justify-content:space-between}
+header h1{font-size:clamp(26px,4vw,40px)}header p{margin:0;font-size:15px}header a{color:#fff;display:inline-block;padding:6px 0}
+main{max-width:1400px;margin:auto;padding:16px;display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:20px;align-items:start}
+.card{background:var(--zone);border-radius:10px;padding:16px;margin-bottom:14px}.card h2{font-size:20px;margin-bottom:12px;display:flex;gap:10px;align-items:center;overflow-wrap:anywhere}
+.num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;font-size:15px;flex:none}
+button{border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:600 15px Inter,sans-serif;padding:10px 14px;min-height:44px;cursor:pointer}
+button.p{border-color:var(--acc);background:var(--acc);color:#fff}button.big{width:100%;font-size:17px;min-height:54px}button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+input,select,textarea{width:100%;font:16px Inter,sans-serif;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--acc);flex:none;margin:0}textarea{min-height:110px;resize:vertical}
+label{font-size:14px;font-weight:500;display:block;color:var(--mute)}label.c{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px;color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.row.t button{flex:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}.w{grid-column:span 2}.f{grid-column:1/-1}
+#empty{border:2px dashed var(--line);border-radius:10px;min-height:min(60vh,460px);display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;gap:6px}#empty svg{width:min(330px,70vw);margin-bottom:16px}#empty b{font:600 22px "Space Grotesk",sans-serif}#empty p{margin:0;color:var(--mute);max-width:46ch}
+body.drag #empty,body.drag .card{outline:3px solid var(--acc2)}
+#msg{background:var(--ink);color:var(--bg);border-radius:8px;padding:12px 16px;margin-bottom:14px;white-space:pre-line;overflow-wrap:anywhere}
+#list{list-style:none;margin:10px 0 0;padding:0;max-height:52vh;overflow:auto;background:var(--bg);border-radius:8px}
+#list li{display:flex;gap:10px;align-items:center;padding:8px;border-bottom:1px solid var(--line)}#list li.s{background:var(--sel)}
+#list button{all:unset;cursor:pointer;flex:1;overflow-wrap:anywhere}#list button:focus-visible{outline:3px solid var(--acc2)}#list strong,#list span{display:block}#list strong{font-weight:600}#list span{font-size:13px;color:var(--mute)}#list .m{color:var(--warn)}
+.th{width:50px;height:50px;flex:none;object-fit:cover;border-radius:4px}
+#cov{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:18px}#big{width:100%;aspect-ratio:1;object-fit:contain;border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+audio{width:100%;margin-top:16px}.bad{border:2px solid var(--warn)}.hint{font-size:13px;color:var(--mute);margin:6px 0}
+#seen{margin-top:14px}#seen li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}#seen ul{list-style:none;margin:4px 0 0;padding:0}#seen b{flex:1 1 160px;overflow-wrap:anywhere;font-weight:600}#seen button{font-size:14px;padding:6px 10px}
+#raw{width:100%;border-collapse:collapse;font-size:14px}#raw td{padding:6px 8px 6px 0;border-top:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere;white-space:pre-wrap}#raw td:first-child{width:34%;font-weight:600}
+summary{cursor:pointer;font-weight:600;padding:10px 0}footer{max-width:1400px;margin:0 auto;padding:4px 16px 30px;font-size:13px;color:var(--mute)}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}@media(max-width:560px){#cov{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header><div class="in"><h1>Musik-Anpasser</h1><p><a href="../">Zum Cover-Anpasser für Buch, CD &amp; Vinyl</a></p></div></header>
+<input type="file" id="iAdd" multiple hidden accept=".mp3,.wav,.aif,.aiff,.flac,.m4a,.mp4,image/*"><input type="file" id="iDir" webkitdirectory hidden><input type="file" id="iImg" multiple hidden accept="image/*"><input type="file" id="iOne" hidden accept="image/*">
+<main><div>
+<section class="card"><h2><span class="num">1</span>Songs und Cover</h2><button class="p big" id="bAdd">Songs und Cover auswählen</button><div class="row t"><button id="bDir">Ordner</button><button id="bImg" hidden>Nur Cover</button><button id="bUndo" hidden disabled>Rückgängig</button></div><p class="hint">MP3, WAV, AIFF, FLAC, M4A und Bilder. Titel, Künstler und Genre werden aus Cover und Dateiname gelesen.</p></section>
+<div id="msg" role="status" hidden></div>
+<section class="card" id="work" hidden><h2 id="cnt"></h2><div class="row" style="justify-content:space-between"><label class="c"><input type="checkbox" id="all">Alle auswählen</label><button id="bDel">Entfernen</button></div><ul id="list"></ul></section>
+<section class="card" id="out" hidden><h2><span class="num">3</span>Speichern</h2><button class="p big" id="bZip">Fertige Dateien herunterladen</button><p class="hint" id="outI"></p><label>Dateiname<select id="oTpl"><option value="">Unverändert</option><option value="{artist} - {title}">Künstler - Titel</option><option value="{track} - {title}">Nummer - Titel</option><option value="{track} - {artist} - {title}">Nummer - Künstler - Titel</option></select></label><div class="row t"><button id="bOver" hidden>Originale überschreiben</button><button id="bCsv">Liste als CSV</button></div></section>
+<details class="card" id="auto"><summary>Vorgaben und Automatik (nicht nötig)</summary><p class="hint">Einmal eintragen, dann füllen sie bei jedem Song die leeren Felder. Das Genre hier wird genommen, wenn keines im Cover oder Titel steht.</p><div class="grid" id="pro"></div>
+<label class="c"><input type="checkbox" id="oAuto">Bei jedem Hochladen anwenden</label><label class="c"><input type="checkbox" id="oName">Leere Titel aus dem Dateinamen füllen</label><label class="c"><input type="checkbox" id="oOver">Vorhandene Angaben ersetzen</label>
+<div class="grid"><label class="f">Cover-Form<select id="oFit"><option value="crop">Quadratisch zuschneiden</option><option value="pad">Ganz zeigen, mit Rand</option><option value="keep">Bild nicht verändern</option></select></label><label>Cover höchstens<select id="oSize"><option value="3000">3000 × 3000</option><option value="1400">1400 × 1400</option><option value="1000">1000 × 1000</option><option value="600">600 × 600</option></select></label><label>Erster ISRC<input id="oIsrc" placeholder="DEABC2600001"></label></div>
+<div class="row" id="autoB"><button class="p" id="aPro">Vorgaben anwenden</button><button id="aNum">Durchnummerieren</button><button id="aIsrc">ISRC fortlaufend</button><button id="aCov">Alle Cover anpassen</button></div><p class="hint">Gilt für die ausgewählten Songs, wenn mehrere ausgewählt sind, sonst für alle.</p></details>
+</div><div>
+<section id="empty"><svg viewBox="0 0 400 250" aria-hidden="true"><circle cx="245" cy="125" r="110" fill="#111"/><g fill="none" stroke="#3a3a3a" stroke-width="1.5"><circle cx="245" cy="125" r="98"/><circle cx="245" cy="125" r="86"/><circle cx="245" cy="125" r="74"/><circle cx="245" cy="125" r="62"/></g><path d="M245 125 330 50A113 113 0 0 1 352 92z" fill="#4a4a4a" opacity=".55"/><circle cx="245" cy="125" r="42" fill="#1240e0"/><circle cx="245" cy="125" r="6" fill="#fff"/><path d="M20 12h220v224H20z" fill="#fff" stroke="#c5cdea"/><path d="M232 12h8v224h-8z" fill="#d8d8d0"/><path d="M20 160h212v76H20z" fill="#1240e0"/><g fill="#111"><path d="M42 40h120v16H42zM42 66h80v10H42z"/></g><path d="M126 198v-88m-32 34 32-34 32 34" fill="none" stroke="#111" stroke-width="14"/></svg><b>Songs und Cover hier hineinziehen</b><p>Danach nur kurz prüfen und speichern. Nichts wird hochgeladen, alles bleibt auf deinem Gerät.</p></section>
+<section class="card" id="ed" hidden><h2><span class="num">2</span><span id="edT"></span></h2>
+<div id="cov"><img id="big" alt="Cover"><div><button class="p big" id="bRead">Aus Cover und Titel auslesen</button><button id="bStop" hidden>Anhalten</button><p class="hint" id="covI"></p><div class="row"><button id="bOne">Cover wählen</button><button id="bFix">Größe anpassen</button><button id="bSaveC">Cover speichern</button><button id="bNoC">Cover entfernen</button></div></div></div>
+<div class="grid" id="fld"></div><datalist id="gl"></datalist><div id="seen" hidden></div><audio id="au" controls></audio>
+<details><summary>Weitere Angaben</summary><div class="grid" id="fld2"></div></details>
+<details id="rawD"><summary>Alles Ausgelesene anzeigen</summary><table id="raw"></table></details></section>
+</div></main><footer>Läuft komplett in deinem Browser. Deine Musik und deine Bilder werden nirgends hochgeladen. Texterkennung: Tesseract (Apache-Lizenz 2.0).</footer>
+<script src="lib/tesseract.min.js"></script>
+<script id="core">
+// ---------- Lesen und Schreiben der Tags (ohne Oberfläche) ----------
+const Core=(()=>{
+const FIELDS=[ // key, Bezeichnung, ID3, Vorbis, MP4, RIFF-INFO
+['title','Titel','TIT2',['TITLE'],'©nam','INAM'],['artist','Künstler','TPE1',['ARTIST'],'©ART','IART'],
+['album','Album / Release','TALB',['ALBUM'],'©alb','IPRD'],['albumartist','Album-Künstler','TPE2',['ALBUMARTIST','ALBUM ARTIST'],'aART'],
+['track','Titel-Nr.','TRCK',['TRACKNUMBER'],'trkn','ITRK'],['tracks','Titel gesamt','TRCK',['TRACKTOTAL','TOTALTRACKS'],'trkn'],
+['disc','CD-Nr.','TPOS',['DISCNUMBER'],'disk'],['discs','CDs gesamt','TPOS',['DISCTOTAL','TOTALDISCS'],'disk'],
+['date','Jahr oder Datum','DATE',['DATE','YEAR'],'©day','ICRD'],['genre','Genre','TCON',['GENRE'],'©gen','IGNR'],
+['bpm','BPM','TBPM',['BPM','TEMPO'],'tmpo'],['key','Tonart','TKEY',['INITIALKEY','KEY'],'-:initialkey'],
+['composer','Komponist','TCOM',['COMPOSER'],'©wrt'],['lyricist','Textdichter','TEXT',['LYRICIST'],'-:LYRICIST'],
+['label','Label','TPUB',['LABEL','ORGANIZATION','PUBLISHER'],'-:LABEL'],['copyright','Copyright','TCOP',['COPYRIGHT'],'cprt','ICOP'],
+['isrc','ISRC','TSRC',['ISRC'],'-:ISRC'],['barcode','UPC / EAN','TXXX:BARCODE',['BARCODE','UPC'],'-:BARCODE'],
+['catalog','Katalognummer','TXXX:CATALOGNUMBER',['CATALOGNUMBER'],'-:CATALOGNUMBER'],
+['comment','Kommentar','COMM',['COMMENT','DESCRIPTION'],'©cmt','ICMT'],['lyrics','Songtext','USLT',['LYRICS','UNSYNCEDLYRICS'],'©lyr']];
+const GEN='Blues,Classic Rock,Country,Dance,Disco,Funk,Grunge,Hip-Hop,Jazz,Metal,New Age,Oldies,Other,Pop,R&B,Rap,Reggae,Rock,Techno,Industrial,Alternative,Ska,Death Metal,Pranks,Soundtrack,Euro-Techno,Ambient,Trip-Hop,Vocal,Jazz+Funk,Fusion,Trance,Classical,Instrumental,Acid,House,Game,Sound Clip,Gospel,Noise,Alternative Rock,Bass,Soul,Punk,Space,Meditative,Instrumental Pop,Instrumental Rock,Ethnic,Gothic,Darkwave,Techno-Industrial,Electronic,Pop-Folk,Eurodance,Dream,Southern Rock,Comedy,Cult,Gangsta,Top 40,Christian Rap,Pop/Funk,Jungle,Native American,Cabaret,New Wave,Psychedelic,Rave,Showtunes,Trailer,Lo-Fi,Tribal,Acid Punk,Acid Jazz,Polka,Retro,Musical,Rock & Roll,Hard Rock'.split(',');
+const V=u=>new DataView(u.buffer,u.byteOffset,u.byteLength);
+const rd=async(b,a,n)=>new Uint8Array(await b.slice(a,a+n).arrayBuffer());
+const asc=(u,a,n)=>{let s='';for(let i=a;i<a+n&&i<u.length;i++)s+=String.fromCharCode(u[i]);return s};
+const by=s=>Uint8Array.from(s,c=>c.charCodeAt(0)&255), utf=s=>new TextEncoder().encode(s);
+const cat=(...p)=>{const o=new Uint8Array(p.reduce((n,x)=>n+x.length,0));let i=0;for(const x of p){o.set(x,i);i+=x.length}return o};
+const be=(n,l=4)=>{const o=new Uint8Array(l);for(let i=l-1;i>=0;i--){o[i]=n%256;n=Math.floor(n/256)}return o};
+const le=(n,l=4)=>be(n,l).reverse();
+const loose=u=>{try{return new TextDecoder('utf-8',{fatal:true}).decode(u)}catch{return new TextDecoder('windows-1252').decode(u)}};
+const unsync=u=>{const o=new Uint8Array(u.length);let j=0;for(let i=0;i<u.length;i++){o[j++]=u[i];if(u[i]===255&&u[i+1]===0)i++}return o.subarray(0,j)};
+const ss=(u,i)=>(u[i]&127)*2097152+(u[i+1]&127)*16384+(u[i+2]&127)*128+(u[i+3]&127);
+const unss=n=>Uint8Array.of(n>>>21&127,n>>>14&127,n>>>7&127,n&127);
+const split=s=>{const m=String(s||'').split('/');return[(m[0]||'').trim(),(m[1]||'').trim()]};
+const genre=s=>s.replace(/^\((\d+)\)$|^(\d+)$/,(m,a,b)=>GEN[a??b]||m).replace(/^\(\d+\)(?=.)/,'');
+
+// --- ID3v2 ---
+const V22={TT1:'TIT1',TT2:'TIT2',TT3:'TIT3',TP1:'TPE1',TP2:'TPE2',TP3:'TPE3',TP4:'TPE4',TAL:'TALB',TRK:'TRCK',TPA:'TPOS',TYE:'TYER',TDA:'TDAT',TCO:'TCON',TCM:'TCOM',TBP:'TBPM',TKE:'TKEY',TRC:'TSRC',TPB:'TPUB',TCR:'TCOP',TXT:'TEXT',TEN:'TENC',TSS:'TSSE',TLA:'TLAN',TCP:'TCMP',TXX:'TXXX',WXX:'WXXX',ULT:'USLT',COM:'COMM',PIC:'APIC',UFI:'UFID'};
+const okId=(u,i)=>/^[A-Z0-9]{4}$/.test(asc(u,i,4));
+function parseId3(u){
+ if(asc(u,0,3)!=='ID3')return null;
+ const ver=u[3],fl=u[5],len=ss(u,6),t={ver:ver<3?3:ver,frames:[],size:10+len+(ver===4&&fl&16?10:0)};
+ let b=u.subarray(10,10+len),p=0;
+ if(fl&128&&ver<4)b=unsync(b);
+ if(fl&64&&ver>2)p=ver===4?ss(b,0):V(b).getUint32(0)+4;
+ if(ver===2){while(p+6<b.length&&b[p]){const id=asc(b,p,3),n=b[p+3]<<16|b[p+4]<<8|b[p+5];let d=b.slice(p+6,p+6+n);p+=6+n;
+   if(id==='PIC')d=cat(d.subarray(0,1),by(asc(d,1,3)==='PNG'?'image/png\0':'image/jpeg\0'),d.subarray(4));
+   if(V22[id])t.frames.push({id:V22[id],fl:0,data:d})}return t}
+ while(p+10<=b.length&&okId(b,p)){
+  const id=asc(b,p,4),plain=V(b).getUint32(p+4);let n=plain,f=b[p+8]<<8|b[p+9];
+  if(ver===4){const s=ss(b,p+4),end=q=>q===b.length||q<b.length&&(b[q]===0||okId(b,q));n=(plain&0x80808080)||(!end(p+10+s)&&end(p+10+plain))?plain:s;if(fl&128)f|=2}
+  if(p+10+n>b.length)break;
+  t.frames.push({id,fl:f,data:b.slice(p+10,p+10+n)});p+=10+n}
+ return t}
+function pay(t,f){let d=f.data;
+ if(t.ver===4){if(f.fl&12)return null;let s=0;if(f.fl&64)s++;if(f.fl&1)s+=4;d=d.subarray(s);if(f.fl&2)d=unsync(d);return d}
+ if(f.fl&192)return null;return f.fl&32?d.subarray(1):d}
+function dec(e,u){if(e===3)return new TextDecoder().decode(u);if(e===1||e===2){const L=u[0]===255&&u[1]===254,B=u[0]===254&&u[1]===255;return new TextDecoder(L||(e===1&&!B)?'utf-16le':'utf-16be').decode(u)}return new TextDecoder('windows-1252').decode(u)}
+function term(e,u,p){if(e===1||e===2){for(let i=p;i+1<u.length;i+=2)if(!u[i]&&!u[i+1])return[dec(e,u.subarray(p,i)),i+2]}else for(let i=p;i<u.length;i++)if(!u[i])return[dec(e,u.subarray(p,i)),i+1];return[dec(e,u.subarray(p)),u.length]}
+const clean=s=>s.replace(/\0+$/,'').replace(/\0/g,'; ');
+function show(t,f){ // {desc,text} oder {pic}
+ const d=pay(t,f);if(!d||!d.length)return{text:d?'':'(verschlüsselt oder gepackt)'};const e=d[0];
+ if(f.id==='APIC'){let p=1;while(p<d.length&&d[p])p++;const mime=asc(d,1,p-1),type=d[p+1],[desc,q]=term(e,d,p+2);return{pic:{mime:/png/i.test(mime)?'image/png':/jpe?g/i.test(mime)||!mime.includes('/')?'image/jpeg':mime,type,data:d.slice(q)},desc}}
+ if(f.id==='COMM'||f.id==='USLT'){const[desc,q]=term(e,d,4);return{desc,text:clean(dec(e,d.subarray(q)))}}
+ if(f.id==='TXXX'){const[desc,q]=term(e,d,1);return{desc,text:clean(dec(e,d.subarray(q)))}}
+ if(f.id[0]==='T')return{text:clean(dec(e,d.subarray(1)))};
+ if(f.id==='WXXX'){const[desc,q]=term(e,d,1);return{desc,text:clean(asc(d,q,d.length))}}
+ if(f.id[0]==='W')return{text:clean(asc(d,0,d.length))};
+ return{text:`(${d.length} Byte)`}}
+const dKey=(id,desc)=>'TXXX:'+({UPC:'BARCODE',CATALOGNUMBER:'CATALOGNUMBER','CATALOG NUMBER':'CATALOGNUMBER'}[desc.toUpperCase()]||desc.toUpperCase());
+const plainText=x=>!x.desc; // Kommentar/Songtext ohne Beschreibung ist der sichtbare
+function pickPic(l){return l.find(p=>p.type===3)||l.find(p=>p.type===0)||l[0]||null}
+function readId3(t){const v={},raw=[],pics=[],g={},cm={};
+ for(const f of t.frames){const x=show(t,f);
+  if(x.pic){pics.push(x.pic);raw.push([f.id,`Bild, ${Math.round(x.pic.data.length/1024)} KB`]);continue}
+  raw.push([f.id+(x.desc?': '+x.desc:''),x.text]);
+  if(f.id==='COMM'||f.id==='USLT'){(cm[f.id]??=[]).push(x)}
+  else{const k=f.id==='TXXX'?dKey(f.id,x.desc):f.id;g[k]??=x.text}}
+ for(const k of['COMM','USLT']){const l=(cm[k]||[]).filter(x=>!/^iTun/.test(x.desc)),x=l.find(plainText)||l[0];if(x)g[k]=x.text}
+ for(const[k,,id]of FIELDS)if(!'DATE TRCK TPOS'.includes(id)&&g[id])v[k]=id==='TCON'?genre(g[id]):g[id];
+ [v.track,v.tracks]=split(g.TRCK);[v.disc,v.discs]=split(g.TPOS);
+ const m=(g.TDAT||'').match(/^(\d\d)(\d\d)$/);v.date=(t.ver===4&&g.TDRC)||g.TYER&&g.TYER+(m?`-${m[2]}-${m[1]}`:'')||g.TDRC||'';
+ return{v,raw,pic:pickPic(pics)}}
+function writeId3(t,ch,val,pic){ // ch: geänderte Felder; pic undefined = nicht anfassen
+ t=t||{ver:3,frames:[]};let fr=[...t.frames];const v4=t.ver===4;
+ const enc=s=>/^[\n\r\x20-\x7e\xa0-\xff]*$/.test(s)&&!v4?[0,by(s),by('\0')]:v4?[3,utf(s),by('\0')]:(()=>{const o=new Uint8Array(2+s.length*2);o[0]=255;o[1]=254;for(let i=0;i<s.length;i++){o[2+i*2]=s.charCodeAt(i)&255;o[3+i*2]=s.charCodeAt(i)>>8}return[1,o,by('\0\0')]})();
+ const drop=fn=>fr=fr.filter(f=>!fn(f)),add=(id,data)=>fr.push({id,fl:0,data});
+ const txt=(id,s)=>{drop(f=>f.id===id);if(s){const[e,d]=enc(s);add(id,cat([e],d))}};
+ const pair=(a,b)=>b?`${a||0}/${b}`:a;const done={};
+ for(const[k,,id]of FIELDS){if(!(k in ch)||done[id])continue;done[id]=1;const s=ch[k];
+  if(id==='TRCK')txt(id,pair(val.track,val.tracks));else if(id==='TPOS')txt(id,pair(val.disc,val.discs));
+  else if(id==='DATE'){drop(f=>/^(TYER|TDAT|TDRC)$/.test(f.id));if(v4)txt('TDRC',s);else{const m=s.match(/^(\d{4})(?:-(\d\d)-(\d\d))?/);txt('TYER',m?m[1]:s);if(m&&m[3])txt('TDAT',m[3]+m[2])}}
+  else if(id==='COMM'||id==='USLT'){const l=fr.filter(f=>f.id===id&&!/^iTun/.test(show(t,f).desc||'')),x=l.find(f=>plainText(show(t,f)))||l[0];drop(f=>f===x);if(s){const[e,d,z]=enc(s);add(id,cat([e],by('und'),e===1?by('\xff\xfe'):[],z,d))}}
+  else if(id.startsWith('TXXX:')){drop(f=>f.id==='TXXX'&&dKey('',show(t,f).desc||'')===id);if(s){const[e,d,z]=enc(s),q=enc(id.slice(5));add('TXXX',cat([e],e===1?cat([255,254],Uint8Array.from([...id.slice(5)].flatMap(c=>[c.charCodeAt(0),0]))):q[1],z,d))}}
+  else txt(id,s)}
+ if(pic!==undefined){const cur=pickPic(fr.filter(f=>f.id==='APIC').map(f=>({...show(t,f).pic,f})));drop(f=>f===cur?.f);
+  if(pic)add('APIC',cat([0],by(pic.mime+'\0'),[3,0],pic.data))}
+ const body=cat(...fr.flatMap(f=>[by(f.id),v4?unss(f.data.length):be(f.data.length),be(f.fl,2),f.data]),new Uint8Array(1024));
+ return cat(by('ID3'),[t.ver,0,0],unss(body.length),body)}
+
+// --- MP3 ---
+async function mp3(b){const h=await rd(b,0,10);let t=null,off=0;
+ if(asc(h,0,3)==='ID3'){const n=10+ss(h,6)+10;t=parseId3(await rd(b,0,n));off=t.size}
+ const r=t?readId3(t):{v:{},raw:[],pic:null},tech={Format:'MP3'},base={...r.v};let end=b.size;
+ const z=await rd(b,Math.max(0,b.size-128),128);
+ if(asc(z,0,3)==='TAG'){end-=128;const s=(a,n)=>dec(0,z.subarray(a,a+n)).split('\0')[0].trim(),o={title:s(3,30),artist:s(33,30),album:s(63,30),date:s(93,4),comment:s(97,28),genre:GEN[z[127]]||'',track:!z[125]&&z[126]?String(z[126]):''};
+  for(const k in o)if(o[k]){r.raw.push(['ID3v1 '+k,o[k]]);if(!r.v[k])r.v[k]=o[k]}}
+ // erster gültiger Frame, für Dauer und Bitrate
+ const a=await rd(b,off,65536),BR=[[0,32,40,48,56,64,80,96,112,128,160,192,224,256,320],[0,8,16,24,32,40,48,56,64,80,96,112,128,144,160]];
+ const head=i=>{if(a[i]!==255||(a[i+1]&0xE6)!==0xE2)return null;const v=a[i+1]>>3&3,q=a[i+2]>>4,s=a[i+2]>>2&3;if(v===1||s===3||!q||q===15)return null;const br=BR[v===3?0:1][q],sr=[44100,48000,32000][s]/(v===3?1:v===2?2:4);return{v1:v===3,br,sr,ch:a[i+3]>>6===3?1:2,len:Math.floor((v===3?144:72)*br*1000/sr)+(a[i+2]>>1&1)}};
+ let ok=false;for(let i=0;i<a.length-200;i++){const f=head(i);if(!f||(i+f.len<a.length-4&&!head(i+f.len)))continue;ok=true;
+  const x=i+4+(f.v1?(f.ch===1?17:32):(f.ch===1?9:17)),tag=asc(a,x,4);let n=0;if((tag==='Xing'||tag==='Info')&&a[x+7]&1)n=V(a).getUint32(x+8);else if(asc(a,i+36,4)==='VBRI')n=V(a).getUint32(i+50);
+  tech.sec=n?n*(f.v1?1152:576)/f.sr:(end-off-i)*8/(f.br*1000);tech.kbps=n?Math.round((end-off-i)*8/tech.sec/1000):f.br;tech.rate=f.sr;tech.ch=f.ch;break}
+ if(!t&&!ok)throw Error('keine gültige MP3-Datei');
+ return{...r,tech,stored:base,write:(ch,val,pic)=>new Blob([writeId3(t,ch,val,pic),b.slice(off,end)],{type:'audio/mpeg'})}}
+
+// --- WAV / AIFF ---
+async function riff(b){const h=await rd(b,0,12),big=asc(h,0,4)==='FORM',num=big?be:le,cs=[];let p=12,t=null,info=null,data=0;const tech={Format:big?'AIFF':'WAV'},raw=[];
+ while(p+8<=b.size){const c=await rd(b,p,8),id=asc(c,0,4);let n=V(c).getUint32(4,!big);n=Math.min(n,b.size-p-8);
+  const o={id,off:p+8,n};cs.push(o);const get=()=>rd(b,o.off,n);
+  if(/^id3 $/i.test(id)){t=parseId3(await get());o.skip=1}
+  else if(id==='fmt '){const u=V(await get());tech.ch=u.getUint16(2,true);tech.rate=u.getUint32(4,true);tech.bits=u.getUint16(14,true);tech.bps=u.getUint32(8,true)}
+  else if(id==='COMM'&&big){const u=V(await get());tech.ch=u.getUint16(0);tech.bits=u.getUint16(6);tech.rate=Math.round(u.getUint32(10)*2**(u.getUint16(8)-16383-31));tech.sec=u.getUint32(2)/tech.rate}
+  else if(id==='data'||id==='SSND')data=n;
+  else if(id==='bext'){const u=await get();for(const[l,a,k]of[['BWF Beschreibung',0,256],['BWF Urheber',256,32],['BWF Referenz',288,32],['BWF Datum',320,18]]){const s=loose(u.subarray(a,a+k)).split('\0')[0].trim();if(s)raw.push([l,s])}}
+  else if(id==='LIST'&&n>=4&&n<5e6){const u=await get();if(asc(u,0,4)==='INFO'){o.skip=1;info=info||[];let q=4;while(q+8<=u.length){const k=asc(u,q,4),m=V(u).getUint32(q+4,true);info.push([k,u.slice(q+8,q+8+m)]);q+=8+m+(m&1)}}}
+  p+=8+n+(n&1)}
+ if(tech.bps)tech.sec=data/tech.bps;if(tech.sec)tech.kbps=Math.round(data*8/tech.sec/1000);
+ const r=t?readId3(t):{v:{},raw:[],pic:null},stored={...r.v};r.raw.push(...raw);
+ for(const[k,u]of info||[]){const s=loose(u).split('\0')[0].trim();if(!s)continue;r.raw.push(['INFO '+k,s]);const f=FIELDS.find(f=>f[5]===k);if(f&&!r.v[f[0]])r.v[f[0]]=s}
+ return{...r,tech,stored,write(ch,val,pic){
+  const parts=[];let size=4;const put=(id,d,n)=>{parts.push(by(id),num(n),d);size+=8+n+(n&1);if(n&1)parts.push(new Uint8Array(1))};
+  for(const c of cs)if(!c.skip)put(c.id,b.slice(c.off,c.off+c.n),c.n);
+  if(!big){const map=new Map(FIELDS.filter(f=>f[5]).map(f=>[f[5],val[f[0]]||'']));const l=[...(info||[]).filter(([k])=>!map.has(k)),...[...map].filter(x=>x[1]).map(([k,s])=>[k,cat(utf(s),[0])])];
+   if(l.length){const d=cat(by('INFO'),...l.flatMap(([k,u])=>[by(k),le(u.length),u,new Uint8Array(u.length&1)]));put('LIST',d,d.length)}}
+  const i3=writeId3(t,ch,val,pic);put(big?'ID3 ':'id3 ',i3,i3.length);
+  if(size>0xFFFFFFFF)throw Error('Datei ist größer als 4 GB');
+  return new Blob([by(asc(h,0,4)),num(size),h.slice(8,12),...parts],{type:big?'audio/aiff':'audio/wav'})}}}
+
+// --- FLAC ---
+async function flac(b,o0){let p=o0+4,last=false;const bl=[],tech={Format:'FLAC'};
+ while(!last){const h=await rd(b,p,4);if(h.length<4)throw Error('FLAC-Datei ist beschädigt');last=!!(h[0]&128);const n=h[1]<<16|h[2]<<8|h[3];bl.push({type:h[0]&127,data:await rd(b,p+4,n)});p+=4+n}
+ const s=bl[0].data;tech.rate=s[10]<<12|s[11]<<4|s[12]>>4;tech.ch=(s[12]>>1&7)+1;tech.bits=((s[12]&1)<<4|s[13]>>4)+1;tech.sec=((s[13]&15)*2**32+V(s).getUint32(14))/tech.rate;tech.kbps=Math.round((b.size-p)*8/tech.sec/1000);
+ let vend=utf('Musik-Tagger'),cm=[];const v={},raw=[],pics=[];
+ for(const x of bl){const u=x.data,d=V(u);
+  if(x.type===4){let q=4+d.getUint32(0,true);vend=u.slice(4,q);let n=d.getUint32(q,true);q+=4;while(n--&&q+4<=u.length){const l=d.getUint32(q,true),s=new TextDecoder().decode(u.subarray(q+4,q+4+l)),i=s.indexOf('=');q+=4+l;cm.push([s.slice(0,i),s.slice(i+1)])}}
+  if(x.type===6){let q=8+d.getUint32(4);const mime=asc(u,8,q-8);q+=4+d.getUint32(q)+16;x.pic={type:d.getUint32(0),mime,data:u.slice(q+4,q+4+d.getUint32(q))};pics.push(x.pic);raw.push(['PICTURE',`Bild, ${Math.round(x.pic.data.length/1024)} KB`])}}
+ for(const[k,s]of cm)raw.push([k,s]);
+ for(const f of FIELDS)for(const n of f[3]){const l=cm.filter(c=>c[0].toUpperCase()===n).map(c=>c[1]);if(l.length){v[f[0]]=l.join('; ');break}}
+ for(const[a,c]of[['track','tracks'],['disc','discs']])if(v[a]?.includes('/')){const[x,y]=split(v[a]);v[a]=x;v[c]=v[c]||y}
+ return{v,raw,pic:pickPic(pics),tech,stored:{...v},write(ch,val,pic){
+  let c=[...cm];for(const f of FIELDS)if(f[0]in ch){c=c.filter(x=>!f[3].includes(x[0].toUpperCase()));if(ch[f[0]])c.push([f[3][0],ch[f[0]]])}
+  if('tracks'in ch){c=c.filter(x=>x[0].toUpperCase()!=='TRACKNUMBER');if(val.track)c.push(['TRACKNUMBER',val.track])}
+  if('discs'in ch){c=c.filter(x=>x[0].toUpperCase()!=='DISCNUMBER');if(val.disc)c.push(['DISCNUMBER',val.disc])}
+  const vc=cat(le(vend.length),vend,le(c.length),...c.flatMap(([k,s])=>{const u=utf(k+'='+s);return[le(u.length),u]}));
+  const cur=pickPic(pics),out=bl.filter(x=>x.type!==4&&x.type!==1&&!(pic!==undefined&&x.pic&&x.pic===cur));out.splice(1,0,{type:4,data:vc});
+  if(pic){const m=by(pic.mime);out.push({type:6,data:cat(be(3),be(m.length),m,be(0),be(pic.w||0),be(pic.h||0),be(24),be(0),be(pic.data.length),pic.data)})}
+  out.push({type:1,data:new Uint8Array(1024)});
+  if(out.some(x=>x.data.length>0xFFFFFF))throw Error('Cover ist zu groß für FLAC');
+  return new Blob([b.slice(0,o0+4),...out.flatMap((x,i)=>[Uint8Array.of(x.type|(i===out.length-1?128:0)),be(x.data.length,3),x.data]),b.slice(p)],{type:'audio/flac'})}}}
+
+// --- M4A ---
+const atom=(t,...p)=>{const n=p.reduce((s,x)=>s+x.length,8);return cat(be(n),by(t),...p)};
+function kids(u,a=0,e=u.length){const l=[];while(a+8<=e){let n=V(u).getUint32(a),h=8;if(n===1){n=Number(V(u).getBigUint64(a+8));h=16}if(n===0)n=e-a;if(n<h||a+n>e)break;l.push({t:asc(u,a+4,4),u:u.subarray(a,a+n),d:u.subarray(a+h,a+n)});a+=n}return l}
+async function mp4(b){const top=[];let p=0;while(p+8<=b.size){const h=await rd(b,p,16);let n=V(h).getUint32(0);if(n===1)n=Number(V(h).getBigUint64(8));if(!n)n=b.size-p;if(n<8)throw Error('M4A-Datei ist beschädigt');top.push({t:asc(h,4,4),off:p,n});p+=n}
+ const mv=top.find(x=>x.t==='moov');if(!mv)throw Error('M4A-Datei ist unvollständig');if(top.some(x=>x.t==='moof'))throw Error('Gestückelte M4A-Dateien (Streaming-Format) gehen nicht');
+ const moov=await rd(b,mv.off,mv.n),mk=kids(moov,8),find=(l,t)=>l.find(x=>x.t===t),tech={Format:'M4A'};
+ const mh=find(mk,'mvhd')?.d;if(mh){const d=V(mh);tech.sec=mh[0]?Number(d.getBigUint64(24))/d.getUint32(20):d.getUint32(16)/d.getUint32(12)}
+ for(const tr of mk.filter(x=>x.t==='trak')){let l=kids(tr.d);for(const n of['mdia','minf','stbl'])l=kids(find(l,n)?.d||new Uint8Array());const sd=find(l,'stsd');if(sd&&/mp4a|alac/.test(asc(sd.d,12,4))){tech.Format='M4A '+(asc(sd.d,12,4)==='alac'?'ALAC':'AAC');tech.ch=V(sd.d).getUint16(32);tech.rate=V(sd.d).getUint16(40)}}
+ if(tech.sec)tech.kbps=Math.round(b.size*8/tech.sec/1000);
+ const ud=find(mk,'udta'),uk=ud?kids(ud.d):[],me=find(uk,'meta'),mek=me?kids(me.d,4):[],il=find(mek,'ilst'),items=il?kids(il.d):[];
+ const name=it=>{if(it.t!=='----')return it.t;const n=find(kids(it.d),'name');return'-:'+(n?asc(n.d,4,99):'')};
+ const same=(a,k)=>a===k||(k.startsWith('-:')&&a.toUpperCase()===k.toUpperCase());
+ const v={},raw=[];let pic=null;
+ for(const it of items){const k=name(it),ds=kids(it.d).filter(x=>x.t==='data');if(!ds.length)continue;const d=ds[0].d.subarray(8),ty=V(ds[0].d).getUint32(0);
+  if(k==='covr'){pic={mime:d[0]===137?'image/png':'image/jpeg',type:3,data:d.slice()};raw.push([k,`Bild, ${Math.round(d.length/1024)} KB`]);continue}
+  let s;if(k==='trkn'||k==='disk'){const x=V(d).getUint16(2),y=d.length>=6?V(d).getUint16(4):0;s=(x||'')+(y?'/'+y:'');[v[k==='trkn'?'track':'disc'],v[k==='trkn'?'tracks':'discs']]=split(s)}
+  else if(k==='gnre'){s=GEN[V(d).getUint16(0)-1]||'';v.genre||=s}
+  else{s=ty===1||it.t==='----'?ds.map(x=>new TextDecoder().decode(x.d.subarray(8))).join('; '):d.length<=6?String(d.reduce((a,x)=>a*256+x,0)):`(${d.length} Byte)`;const f=FIELDS.find(f=>same(k,f[4]));if(f)v[f[0]]=s}
+  raw.push([k.replace('-:',''),s])}
+ return{v,raw,pic,tech,stored:{...v},write(ch,val,pc){
+  let l=items.map(x=>({k:name(x),u:x.u}));const data=(ty,d)=>atom('data',be(ty),be(0),d),set=(k,u)=>{l=l.filter(x=>!same(x.k,k));if(u)l.push({k,u})};
+  for(const[k,,,,m]of FIELDS)if(k in ch){const s=ch[k];
+   if(m==='trkn'||m==='disk'){const a=+val[m==='trkn'?'track':'disc']||0,c=+val[m==='trkn'?'tracks':'discs']||0;set(m,a||c?atom(m,data(0,cat(be(0,2),be(a,2),be(c,2),m==='trkn'?be(0,2):[]))):null)}
+   else if(m==='tmpo')set(m,s?atom(m,data(21,be(Math.round(parseFloat(s.replace(',','.')))||0,2))):null);
+   else if(m[0]==='-')set(m,s?atom('----',atom('mean',be(0),by('com.apple.iTunes')),atom('name',be(0),by(m.slice(2))),data(1,utf(s))):null);
+   else{set(m,s?atom(m,data(1,utf(s))):null);if(k==='genre')set('gnre',null)}}
+  if(pc!==undefined)set('covr',pc?atom('covr',data(pc.mime==='image/png'?14:13,pc.data)):null);
+  const ilst=atom('ilst',...l.map(x=>x.u)),hd=find(mek,'hdlr')?.u||atom('hdlr',be(0),be(0),by('mdirappl'),be(0),be(0),[0]);
+  const meta=atom('meta',be(0),hd,...mek.filter(x=>!/hdlr|ilst|free/.test(x.t)).map(x=>x.u),ilst);
+  const udta=atom('udta',...uk.filter(x=>x.t!=='meta').map(x=>x.u),meta),nm=atom('moov',...mk.filter(x=>x.t!=='udta').map(x=>x.u),udta),dl=nm.length-mv.n;
+  const walk=x=>{for(const c of kids(x)){if(/trak|mdia|minf|stbl/.test(c.t))walk(c.d);else if(c.t==='stco'||c.t==='co64'){const d=V(c.d),n=d.getUint32(4);for(let i=0;i<n;i++)if(c.t==='stco'){const o=d.getUint32(8+i*4);if(o>mv.off){if(o+dl>0xFFFFFFFF)throw Error('Datei ist zu groß');d.setUint32(8+i*4,o+dl)}}else{const o=d.getBigUint64(8+i*8);if(o>mv.off)d.setBigUint64(8+i*8,o+BigInt(dl))}}}};
+  walk(nm.subarray(8));return new Blob([b.slice(0,mv.off),nm,b.slice(mv.off+mv.n)],{type:'audio/mp4'})}}}
+
+async function read(b){const h=await rd(b,0,12),m=asc(h,0,4);
+ let r;if(m==='fLaC')r=await flac(b,0);
+ else if(m==='RIFF'&&asc(h,8,4)==='WAVE'||m==='FORM'&&/AIF[FC]/.test(asc(h,8,4)))r=await riff(b);
+ else if(asc(h,4,4)==='ftyp')r=await mp4(b);
+ else if(m==='OggS')throw Error('OGG und Opus werden nicht unterstützt');
+ else if(m==='RF64')throw Error('RF64-WAV wird nicht unterstützt');
+ else{if(m.startsWith('ID3')){const n=10+ss(h,6);if(asc(await rd(b,n,4),0,4)==='fLaC')r=await flac(b,n)}r??=await mp3(b)}
+ for(const[k]of FIELDS){r.v[k]=(r.v[k]||'').trim();r.stored[k]=(r.stored[k]||'').trim()}
+ return r}
+// val = gewünschte Werte, pic: undefined = lassen, null = entfernen
+function write(r,val,pic){const ch={};for(const[k]of FIELDS)if((val[k]||'')!==r.stored[k])ch[k]=val[k]||'';return r.write(ch,val,pic)}
+
+// --- ZIP (ungepackt, Audio lässt sich kaum packen) ---
+const T=new Uint32Array(256).map((_,i)=>{for(let k=0;k<8;k++)i=i&1?0xEDB88320^i>>>1:i>>>1;return i});
+async function crc(b){let c=-1;const r=b.stream().getReader();for(;;){const{done,value}=await r.read();if(done)break;for(let i=0;i<value.length;i++)c=T[(c^value[i])&255]^c>>>8}return(c^-1)>>>0}
+async function zip(files,tick){const out=[],dir=[];let off=0;const d=new Date(),tm=d.getHours()<<11|d.getMinutes()<<5|d.getSeconds()>>1,dt=(d.getFullYear()-1980)<<9|(d.getMonth()+1)<<5|d.getDate();
+ if(files.length>65000||files.reduce((s,f)=>s+f.blob.size+1000,0)>0xFFFFFFFF)throw Error('Mehr als 4 GB auf einmal. Bitte in kleineren Gruppen herunterladen.');
+ for(const[i,f]of files.entries()){const n=utf(f.name),s=f.blob.size,h=cat(le(20,2),le(0x800,2),le(0,2),le(tm,2),le(dt,2),le(await crc(f.blob)),le(s),le(s),le(n.length,2),le(0,2));
+  out.push(le(0x04034b50),h,n,f.blob);dir.push(cat(le(0x02014b50),le(20,2),h,le(0,2),le(0,2),le(0,2),le(0),le(off),n));off+=30+n.length+s;tick?.(i+1)}
+ const c=cat(...dir);return new Blob([...out,c,cat(le(0x06054b50),le(0),le(files.length,2),le(files.length,2),le(c.length),le(off),le(0,2))],{type:'application/zip'})}
+return{FIELDS,GEN,read,write,zip}})();
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),{FIELDS}=Core,esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+let tr=[],sel=new Set(),anchor=0,nid=1,undo=[],saver=null,busy=false,auUrl='';
+const NOPIC='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60"><rect width="60" height="60" fill="#8a8a82"/><circle cx="30" cy="30" r="20" fill="#5a5a54"/><circle cx="30" cy="30" r="7" fill="#8a8a82"/></svg>');
+const say=s=>{$('msg').textContent=s;$('msg').hidden=!s};
+const pick=()=>tr.filter(t=>sel.has(t.id)),scope=()=>sel.size>1?pick():tr;
+const url=p=>p?(p.url??=URL.createObjectURL(new Blob([p.data],{type:p.mime}))):NOPIC;
+const dirty=t=>t.pic!==t.bPic||FIELDS.some(([k])=>t.v[k]!==t.base[k]);
+const good={isrc:s=>/^[A-Z]{2}[A-Z0-9]{3}\d{7}$/.test(s.replace(/[-\s]/g,'').toUpperCase()),barcode:s=>{const d=s.replace(/\D/g,'').padStart(13,'0');return d.length===13&&/^\d{12,13}$/.test(s.trim())&&[...d].reduce((a,c,i)=>a+c*(i%2?3:1),0)%10===0},date:s=>/^\d{4}(-\d\d(-\d\d)?)?/.test(s),bpm:s=>/^\d+([.,]\d+)?$/.test(s),track:s=>/^\d+$/.test(s),tracks:s=>/^\d+$/.test(s),disc:s=>/^\d+$/.test(s),discs:s=>/^\d+$/.test(s)};
+const HINT={isrc:'12 Zeichen, z. B. DEABC2600001',barcode:'12 oder 13 Ziffern mit gültiger Prüfziffer',date:'z. B. 2026 oder 2026-05-01',bpm:'Nur Zahl',track:'Nur Zahl',tracks:'Nur Zahl',disc:'Nur Zahl',discs:'Nur Zahl'};
+
+// --- Vorgaben ---
+const PRO=['artist','albumartist','album','genre','date','composer','lyricist','label','copyright','comment'],OPT=['oAuto','oName','oOver','oFit','oSize','oIsrc','oTpl'];
+$('pro').innerHTML=PRO.map(k=>`<label>${FIELDS.find(f=>f[0]===k)[1]}<input id="p-${k}"></label>`).join('');
+$('oAuto').checked=$('oName').checked=true;$('oSize').value='1400';
+const setE=[...PRO.map(k=>'p-'+k),...OPT].map($);
+try{const s=JSON.parse(localStorage.getItem('musik-anpasser')||'{}');for(const e of setE)if(e.id in s)e.type==='checkbox'?e.checked=s[e.id]:e.value=s[e.id]}catch{}
+const keep=()=>{try{localStorage.setItem('musik-anpasser',JSON.stringify(Object.fromEntries(setE.map(e=>[e.id,e.type==='checkbox'?e.checked:e.value]))))}catch{}};
+for(const e of setE)e.addEventListener('input',keep);
+
+// --- Anzeige ---
+const time=s=>s?`${Math.floor(Math.round(s)/60)}:${String(Math.round(s)%60).padStart(2,'0')}`:'';
+function list(){
+ $('empty').hidden=!!tr.length;for(const i of['work','out','bImg','bUndo'])$(i).hidden=!tr.length;$('autoB').hidden=!tr.length;$('bUndo').disabled=!undo.length;
+ $('cnt').textContent=tr.length===1?'1 Song':tr.length+' Songs';$('all').checked=tr.length>0&&sel.size===tr.length;$('all').indeterminate=sel.size>0&&sel.size<tr.length;
+ $('list').innerHTML=tr.map(t=>{const m=[['title','Titel'],['artist','Künstler']].filter(x=>!t.v[x[0]]).map(x=>x[1]);if(!t.pic)m.push('Cover');
+  return`<li class="${sel.has(t.id)?'s':''}"><input type="checkbox" data-c="${t.id}" ${sel.has(t.id)?'checked':''} aria-label="${esc(t.name)} auswählen"><img class="th" src="${url(t.pic)}" alt=""><button data-t="${t.id}"><strong>${esc(t.v.title||t.name)}</strong><span>${esc([t.v.artist,t.tech.Format,time(t.tech.sec),dirty(t)?'geändert':t.saved?'gespeichert':''].filter(Boolean).join(' · '))}</span>${m.length?`<span class="m">Fehlt: ${m.join(', ')}</span>`:''}</button></li>`}).join('');
+ const n=tr.filter(dirty).length;$('outI').textContent=`${n} von ${tr.length} Songs geändert. ${sel.size>1?`Es werden die ${sel.size} ausgewählten Songs gespeichert.`:'Es werden alle Songs gespeichert.'} Der Klang bleibt unverändert.`;
+ $('bOver').hidden=!tr.some(t=>t.h)}
+const MAIN=['title','artist','genre'],box=l=>l.map(([k,l])=>`<label class="${/lyrics|comment/.test(k)?'f':/title|artist|album|composer|lyricist|label|copyright|isrc|barcode/.test(k)?'w':''}">${l}${k==='lyrics'?`<textarea id="f-${k}"></textarea>`:`<input id="f-${k}">`}<span class="hint" id="h-${k}" hidden>${HINT[k]||''}</span></label>`).join('');
+$('fld').innerHTML=box(MAIN.map(k=>FIELDS.find(f=>f[0]===k)));$('fld2').innerHTML=box(FIELDS.filter(f=>!MAIN.includes(f[0])));
+const mark=k=>{const e=$('f-'+k),b=!!(e.value&&good[k]&&!good[k](e.value));e.classList.toggle('bad',b);$('h-'+k).hidden=!b};
+function edit(){const s=pick();$('ed').hidden=!s.length;if(!s.length){$('au').pause();return}
+ $('edT').textContent=s.length>1?`${s.length} Songs gemeinsam bearbeiten`:s[0].name;
+ for(const[k]of FIELDS){const e=$('f-'+k),one=s.every(t=>t.v[k]===s[0].v[k]);e.value=one?s[0].v[k]:'';e.placeholder=one?'':'Verschiedene Werte';mark(k)}
+ seen(s);
+ const p=s[0].pic,same=s.every(t=>t.pic===p),b=$('big');b.onload=()=>{$('covI').textContent=!same?`Verschiedene Cover, gezeigt wird das erste.`:p?`${b.naturalWidth} × ${b.naturalHeight} Pixel, ${Math.round(p.data.length/1024)} KB`:'Noch kein Cover'};b.src=url(p);
+ $('bFix').disabled=$('bNoC').disabled=!s.some(t=>t.pic);$('bSaveC').disabled=!p;
+ const a=$('au');a.hidden=s.length>1;if(s.length===1){if(a.dataset.id!=s[0].id){a.dataset.id=s[0].id;if(auUrl)URL.revokeObjectURL(auUrl);a.src=auUrl=URL.createObjectURL(s[0].file)}}else a.pause();
+ $('rawD').hidden=s.length>1;const t=s[0],c=t.tech;$('raw').innerHTML=[['Datei',t.name],['Größe',(t.file.size/1048576).toFixed(1).replace('.',',')+' MB'],['Format',c.Format],['Dauer',time(c.sec)],['Bitrate',c.kbps&&c.kbps+' kbit/s'],['Abtastrate',c.rate&&c.rate+' Hz'],['Bittiefe',c.bits&&c.bits+' Bit'],['Kanäle',c.ch],...t.raw].filter(x=>x[1]).map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td></tr>`).join('')}
+const draw=()=>{list();edit()};
+const snap=()=>{undo.push(tr.map(t=>[t,{...t.v},t.pic]));if(undo.length>60)undo.shift()};
+$('bUndo').onclick=()=>{const u=undo.pop();if(!u)return;for(const[t,v,p]of u){t.v=v;t.pic=p}draw()};
+let typing='';
+for(const[k]of FIELDS){const e=$('f-'+k);e.addEventListener('focus',()=>typing='');
+ e.addEventListener('input',()=>{if(typing!==k){snap();typing=k}for(const t of pick())t.v[k]=e.value.trim();e.placeholder='';mark(k);list()});
+ e.addEventListener('change',()=>{if(k==='isrc'&&good.isrc(e.value)){e.value=e.value.replace(/[-\s]/g,'').toUpperCase();for(const t of pick())t.v[k]=e.value;list()}})}
+$('list').addEventListener('click',e=>{const c=e.target.dataset.c,b=e.target.closest('[data-t]');
+ if(c){const id=+c;sel.has(id)?sel.delete(id):sel.add(id);const f=document.activeElement;draw();if(f)$('list').querySelector(`[data-c="${id}"]`)?.focus()}
+ else if(b){const id=+b.dataset.t,i=tr.findIndex(t=>t.id===id);if(e.shiftKey){const[x,y]=[anchor,i].sort((a,b)=>a-b);sel=new Set(tr.slice(x,y+1).map(t=>t.id))}else if(e.ctrlKey||e.metaKey)sel.has(id)?sel.delete(id):sel.add(id);else{sel=new Set([id]);anchor=i}draw();$('list').querySelector(`[data-t="${id}"]`)?.focus()}});
+$('all').onchange=e=>{sel=new Set(e.target.checked?tr.map(t=>t.id):[]);draw()};
+$('bDel').onclick=()=>{tr=tr.filter(t=>!sel.has(t.id));undo=[];sel=new Set(tr[0]?[tr[0].id]:[]);draw()};
+
+// --- Automatik ---
+const norm=s=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss').replace(/[^a-z0-9]/g,'');
+const stem=s=>s.replace(/\.[^.]+$/,'');
+function fromName(t){let s=stem(t.name).replace(/_/g,' ').trim(),m=s.match(/^(\d{1,3})\s*[.\-]\s*(.+)$/)||s.match(/^(0\d)\s+(.+)$/),o={};
+ if(m){o.track=String(+m[1]);s=m[2]}
+ let p=s.split(/\s+[-–]\s+/).map(x=>x.trim()).filter(Boolean);const i=p.findIndex((x,i)=>i&&i<p.length-1&&/^\d{1,2}$/.test(x));if(i>0){o.track=String(+p[i]);p.splice(i,1)}
+ const me=norm($('p-artist').value);t.parts=p.length;if(p.length===2&&me&&norm(p[1])===me)p.reverse();
+ o.title=p.length>1?p.slice(1).join(' - '):p[0]||'';if(p.length>1)o.artist=p[0];
+ t.guess??={};for(const k in o)if(!t.v[k]&&o[k])t.v[k]=t.guess[k]=o[k]}
+function profile(l,over){for(const t of l)for(const k of PRO){const s=$('p-'+k).value.trim();if(s&&(over||!t.v[k]))t.v[k]=s}}
+$('aPro').onclick=()=>{if(!PRO.some(k=>$('p-'+k).value.trim())){say('Trage oben zuerst deine Vorgaben ein, zum Beispiel Künstler und Label.');return}
+ snap();const l=scope();profile(l,$('oOver').checked);if($('oName').checked)l.forEach(fromName);draw();say(`Vorgaben auf ${l.length} Song(s) angewendet.`)};
+$('aNum').onclick=()=>{snap();const l=scope();l.forEach((t,i)=>{t.v.track=String(i+1);t.v.tracks=String(l.length)});draw();say(`${l.length} Song(s) in Listenreihenfolge nummeriert.`)};
+$('aIsrc').onclick=()=>{const s=$('oIsrc').value.replace(/[-\s]/g,'').toUpperCase();if(!good.isrc(s)){say('Trage zuerst deinen ersten ISRC ein: 12 Zeichen, zum Beispiel DEABC2600001.');$('oIsrc').focus();return}
+ const l=scope().filter(t=>$('oOver').checked||!t.v.isrc),n=+s.slice(7);if(!l.length){say('Alle Songs haben schon einen ISRC.');return}if(n+l.length-1>99999){say('Die Reihe geht über 99999 hinaus.');return}
+ snap();l.forEach((t,i)=>t.v.isrc=s.slice(0,7)+String(n+i).padStart(5,'0'));if(n+l.length<=99999){$('oIsrc').value=s.slice(0,7)+String(n+l.length).padStart(5,'0');keep()}draw();say(`${l.length} ISRC vergeben. Der nächste freie steht schon im Feld.`)};
+
+// --- Cover ---
+async function shape(blob){const fit=$('oFit').value,max=+$('oSize').value,im=await createImageBitmap(blob),w=im.width,h=im.height;
+ if(fit==='keep'&&/^image\/(jpeg|png)$/.test(blob.type))return{mime:blob.type,data:new Uint8Array(await blob.arrayBuffer()),w,h};
+ let cw=w,ch=h;if(fit!=='keep')cw=ch=Math.min(max,fit==='crop'?Math.min(w,h):Math.max(w,h));
+ const c=document.createElement('canvas');c.width=cw;c.height=ch;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.fillStyle=fit==='pad'?'#000':'#fff';x.fillRect(0,0,cw,ch);
+ const k=fit==='crop'?Math.max(cw/w,ch/h):Math.min(cw/w,ch/h);x.drawImage(im,(cw-w*k)/2,(ch-h*k)/2,w*k,h*k);im.close();
+ const o=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));if(!o)throw Error('Bild zu groß');return{mime:'image/jpeg',data:new Uint8Array(await o.arrayBuffer()),w:cw,h:ch}}
+const picBlob=p=>new Blob([p.data],{type:p.mime});
+async function images(fs){const bad=[],hit=new Set;let n=0;snap();
+ for(const{file,path}of fs){let l=[];const s=norm(stem(file.name)),d=path.split('/').slice(0,-1).join('/');
+  l=tr.filter(t=>norm(stem(t.name))===s||(t.v.title&&norm(t.v.title)===s)||(norm(t.v.title).length>3&&s.includes(norm(t.v.title))));
+  if(!l.length&&d&&/^(cover|folder|front|artwork)/i.test(file.name))l=tr.filter(t=>t.path.split('/').slice(0,-1).join('/')===d);
+  if(!l.length&&fs.length===1)l=scope();
+  if(!l.length){bad.push(file.name+' (kein passender Song)');continue}
+  try{const p=await shape(file);l.forEach(t=>{t.pic=p;hit.add(t)});n+=l.length}catch{bad.push(file.name+' (Bild nicht lesbar)')}}
+ return[n,bad,hit]}
+async function refit(l){const m=new Map;let bad=0;for(const t of l)if(t.pic&&!m.has(t.pic))try{m.set(t.pic,await shape(picBlob(t.pic)))}catch{bad++;m.set(t.pic,t.pic)}snap();for(const t of l)if(t.pic)t.pic=m.get(t.pic);draw();say(m.size?`${m.size-bad} Cover angepasst.${bad?` ${bad} nicht lesbar.`:''}`:'Es gibt noch keine Cover zum Anpassen.')}
+$('bFix').onclick=()=>refit(pick());$('aCov').onclick=()=>refit(scope());
+$('bNoC').onclick=()=>{snap();for(const t of pick())t.pic=null;draw()};
+$('bOne').onclick=()=>$('iOne').click();$('iOne').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const l=pick();try{const p=await shape(f);snap();l.forEach(t=>t.pic=p);draw();say('')}catch{say('Dieses Bild kann nicht gelesen werden. Nimm JPG, PNG oder WebP.');return}ask(l,false)};
+$('bImg').onclick=()=>$('iImg').click();
+
+// --- Titel, Künstler und Genre aus Cover (Texterkennung im Browser) und Dateiname ---
+const GENRES=[...new Set(['Schlager','Deutschrap','Hip-Hop','Trap','Drill','Lo-Fi','Pop','Rock','Metal','Punk','Indie','House','Deep House','Tech House','Techno','Hard Techno','Trance','Hardstyle','Drum & Bass','Dubstep','EDM','Electronic','Synthwave','Ambient','Chillout','Dance','Eurodance','Disco','Funk','Soul','R&B','Jazz','Blues','Reggae','Reggaeton','Dancehall','Afrobeats','Latin','Salsa','Country','Folk','Volksmusik','Klassik','Classical','Soundtrack','Filmmusik','Instrumental','Meditation','Gospel','Kinderlieder','Hörbuch','Hörspiel','Weihnachtsmusik',...Core.GEN.filter(g=>!/^(Other|Noise|Space|Sound Clip|Cult|Dream|Vocal|Game|Bass|Acid|Retro|Trailer|Pranks|Comedy|Oldies|Top 40|Dance)$/.test(g))])];
+$('gl').innerHTML=GENRES.map(g=>`<option value="${esc(g)}">`).join('');$('f-genre').setAttribute('list','gl');
+const words=s=>' '+s.toLowerCase().replace(/[^a-z0-9äöüß&]+/g,' ').trim()+' ';
+const genreIn=s=>{const w=words(s);return[...GENRES].sort((a,b)=>b.length-a.length).find(g=>w.includes(words(g)))||''};
+function near(a,b){a=norm(a);b=norm(b);if(!a||!b)return 0;if(a===b)return 1;if(Math.min(a.length,b.length)>3&&(a.includes(b)||b.includes(a)))return Math.max(.75,Math.min(a.length,b.length)/Math.max(a.length,b.length));
+ let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=q}return 1-p[b.length]/Math.max(a.length,b.length)}
+let ctl=null,wk=null;
+const worker=()=>wk??=Tesseract.createWorker('deu',1,{workerPath:new URL('lib/worker.min.js',location).href,corePath:new URL('lib/',location).href,langPath:new URL('lib',location).href,workerBlobURL:false}).then(async w=>{await w.setParameters({tessedit_pageseg_mode:'11'});return w}).catch(e=>{wk=null;throw e});
+async function ocr(p){if(p.lines)return p.lines;const w=await worker(),im=await createImageBitmap(picBlob(p)),k=Math.min(3,1400/Math.max(im.width,im.height)),W=Math.round(im.width*k),H=Math.round(im.height*k);
+ const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(im,0,0,W,H);im.close();
+ const d=x.getImageData(0,0,W,H),a=d.data,g=new Uint8Array(W*H);for(let i=0;i<g.length;i++)g[i]=a[i*4]*.3+a[i*4+1]*.59+a[i*4+2]*.11;
+ // drei Durchgänge: normal, nur helle Schrift, nur dunkle Schrift
+ const all=[];for(const m of[0,1,2]){for(let i=0;i<g.length;i++){const v=m===1?(g[i]>185?0:255):m===2?(g[i]<70?0:255):g[i];a[i*4]=a[i*4+1]=a[i*4+2]=v;a[i*4+3]=255}x.putImageData(d,0,0);
+  const r=await w.recognize(c);for(const l of r.data.lines||[]){const ws=l.words.filter(q=>q.confidence>55&&/[\p{L}\p{N}&]/u.test(q.text));if(!ws.length)continue;
+   const t=ws.map(q=>q.text).join(' ').replace(/ı/g,'i').replace(/^[^\p{L}\p{N}(]+|[^\p{L}\p{N})!?.]+$/gu,'').trim(),conf=ws.reduce((s,q)=>s+q.confidence*q.text.length,0)/ws.reduce((s,q)=>s+q.text.length,0),y0=Math.min(...ws.map(q=>q.bbox.y0)),y1=Math.max(...ws.map(q=>q.bbox.y1));
+   if((t.match(/\p{L}/gu)||[]).length<2&&!/^\d{2,}$/.test(t)||conf<65||(norm(t).length<4&&conf<85))continue;all.push({t,conf,y0,y1,h:y1-y0,x0:Math.min(...ws.map(q=>q.bbox.x0)),x1:Math.max(...ws.map(q=>q.bbox.x1))})}}
+ all.sort((a,b)=>b.conf*Math.sqrt(norm(b.t).length)-a.conf*Math.sqrt(norm(a.t).length));const o=[];
+ for(const l of all)if(!o.some(q=>Math.min(q.y1,l.y1)-Math.max(q.y0,l.y0)>.4*Math.min(q.h,l.h)&&Math.min(q.x1,l.x1)>Math.max(q.x0,l.x0)))o.push(l);
+ o.sort((a,b)=>a.y0-b.y0);const big=Math.max(0,...o.map(l=>l.h));
+ // gleich große Zeilen direkt untereinander gehören zusammen
+ const z=[];for(const l of o){if(l.h<big*.12)continue;const q=z.at(-1);if(q&&l.y0-q.y1<.9*l.h&&Math.abs(l.h-q.lh)<.18*l.h&&Math.abs((l.x0+l.x1)-(q.x0+q.x1))<W*.2){q.t+=' '+l.t;q.y1=l.y1}else z.push({...l,lh:l.h})}
+ return p.lines=z.map(l=>({t:l.t,h:l.lh}))}
+const JUNK=/^(track|titel|audio|song|aufnahme|recording|untitled|unbenannt|master|final|export|mixdown|neu|new|cover|\d+|[\s_\-().])+$/i,NOISE=/^(parental|advisory|explicit|content|explicit content|parental advisory|official|single|album|ep|stereo|prod\b.*|www\..*)$/i;
+function guess(t,L,n){ // L: Zeilen vom Cover, n: Songs mit demselben Cover
+ const f={...t,v:{},guess:{}};fromName(f);let title=f.v.title||'',artist=f.v.artist||'';const known=$('p-artist').value.trim()||(t.guess?.artist===t.v.artist?'':t.v.artist);
+ if(JUNK.test(title)||/\d/.test(title)&&!/\p{L}{3}/u.test(title)||/^(img|dsc|rec|wav|mp3|audio|track|song)[\s_-]*\d+/i.test(title))title='';title=title.replace(/[\s_(\[-]*\b(final|master(ed)?|mixdown|v\d+)\b[\s)\]]*$/i,'').trim()||title;
+ let l=L.filter(x=>!NOISE.test(x.t)&&!(genreIn(x.t)&&norm(genreIn(x.t))===norm(x.t)));const best=s=>{const m=l.map(x=>[near(x.t,s),x]).sort((a,b)=>b[0]-a[0])[0];return m&&m[0]>=.7?m[1]:null},use=x=>{l=l.filter(y=>y!==x)};
+ if(f.parts===2&&title&&artist&&known===''){const a=l.length?best(artist):null;if(a)use(a)}
+ let x;if(title&&(x=best(title)))use(x);if(!artist&&known)artist=known;if(artist&&(x=best(artist)))use(x);
+ l=l.filter(y=>norm(y.t).length<3||![title,artist].some(q=>norm(q).includes(norm(y.t))));l.sort((a,b)=>b.h-a.h);if(!title&&n===1&&l[0]){title=l[0].t;l.shift()}if(!artist&&n===1&&l[0]){artist=l[0].t}
+ return{title,artist,genre:genreIn([t.name,t.path,t.v.album,...L.map(x=>x.t)].join(' | '))||$('p-genre').value.trim()}}
+async function ask(l,all){ // all: vorhandene Angaben ersetzen, sonst nur leere oder geratene
+ if(busy||ctl||!l.length)return;const open=(t,k)=>all||!t.v[k]||t.guess?.[k]===t.v[k];l=l.filter(t=>MAIN.some(k=>open(t,k)));if(!l.length)return;
+ ctl={stop:false};$('bRead').disabled=true;$('bStop').hidden=false;const lack=[];let err=0,n=0;snap();
+ try{const g=new Map;for(const t of l){if(!g.has(t.pic))g.set(t.pic,[]);g.get(t.pic).push(t)}let i=0;
+  for(const[p,ts]of g){if(ctl.stop)break;say(`Lese Cover und Titel aus … ${g.size>1?`${++i} von ${g.size}`:''}`);let L=[];if(p)try{L=await ocr(p)}catch(e){err++;console.error(e)}
+   for(const t of ts){const o=guess(t,L,Math.max(ts.length,tr.filter(q=>q.pic===p&&p).length));t.guess??={};for(const k of MAIN)if(o[k]&&open(t,k))t.v[k]=t.guess[k]=o[k];n++;const m=MAIN.filter(k=>!t.v[k]).map(k=>({title:'Titel',artist:'Künstler',genre:'Genre'})[k]);if(m.length)lack.push(`${t.v.title||t.name}: ${m.join(', ')}`)}list()}
+  say((ctl.stop?'Angehalten. ':'')+`${n} Song(s) ausgelesen. Bitte kurz prüfen.`+(err?'\nDie Texterkennung konnte nicht geladen werden. Es wurde nur der Dateiname benutzt.':'')+(lack.length?`\nNicht gefunden, bitte eintragen: ${lack.slice(0,6).join('; ')}${lack.length>6?' …':''}`:''))}
+ finally{ctl=null;$('bRead').disabled=false;$('bStop').hidden=true;draw()}}
+$('bRead').onclick=()=>ask(pick(),true);$('bStop').onclick=()=>{if(ctl)ctl.stop=true};
+function seen(s){const L=s.length&&s.every(t=>t.pic===s[0].pic)&&s[0].pic?.lines;$('seen').hidden=!L;if(L)$('seen').innerHTML=L.length?`<label>Auf dem Cover gelesen, zum Übernehmen antippen</label><ul>${L.map((x,i)=>`<li><b>${esc(x.t)}</b><button data-i="${i}" data-k="title">Titel</button><button data-i="${i}" data-k="artist">Künstler</button></li>`).join('')}</ul>`:'<p class="hint">Auf dem Cover wurde kein lesbarer Text gefunden.</p>'}
+$('seen').onclick=e=>{const{i,k}=e.target.dataset;if(!k)return;const s=pick(),x=s[0].pic.lines[i].t;snap();for(const t of s)t.v[k]=x;draw()};
+
+// --- Hochladen ---
+const isImg=n=>/\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(n),isAu=n=>/\.(mp3|wav|aiff?|flac|m4a|mp4|ogg|opus)$/i.test(n);
+const load=async(t,file)=>{const r=await Core.read(file);Object.assign(t,{file,r,v:{...r.v},base:{...r.v},pic:r.pic,bPic:r.pic,tech:r.tech,raw:r.raw})};
+async function take(items){if(busy||!items.length)return;busy=true;let todo=new Set;const bad=[],neu=[],au=items.filter(x=>isAu(x.file.name)),im=items.filter(x=>isImg(x.file.name));
+ try{au.sort((a,b)=>a.path.localeCompare(b.path,'de',{numeric:true}));
+ for(const[i,x]of au.entries()){say(`Lese ${i+1} von ${au.length}: ${x.file.name}`);const t={id:nid++,name:x.file.name,path:x.path,h:x.h};
+  try{await load(t,x.file);if($('oName').checked)fromName(t);if($('oAuto').checked)profile([t],$('oOver').checked);neu.push(t)}catch(e){bad.push(`${x.file.name}: ${e.message}`)}}
+ tr.push(...neu);undo=[];if(neu.length)sel=new Set([neu[0].id]);let n=0;todo=new Set(neu);
+ if(im.length&&tr.length){const[k,b,hit]=await images(im);n=k;hit.forEach(t=>todo.add(t));bad.push(...b)}
+ say([neu.length&&`${neu.length} Song(s) ausgelesen.`,n&&`Cover in ${n} Song(s) eingesetzt.`,im.length&&!tr.length&&'Lade zuerst Musik hoch, dann das Cover.',!au.length&&!im.length&&'Keine passende Musikdatei gefunden. Möglich sind MP3, WAV, AIFF, FLAC und M4A.',bad.length&&'Nicht übernommen: '+bad.join('; ')].filter(Boolean).join('\n'))}
+ finally{busy=false;draw()}
+ await ask([...todo],false)}
+const plain=l=>[...l].map(f=>({file:f,path:f.webkitRelativePath||f.name}));
+for(const i of['iAdd','iDir','iImg'])$(i).onchange=e=>{const l=plain(e.target.files);e.target.value='';take(l)};
+async function hw(h,path=''){if(h.kind==='file')return[{file:await h.getFile(),h,path:path+h.name}];const o=[];for await(const c of h.values())if(c.kind==='directory'||isAu(c.name)||isImg(c.name))o.push(...await hw(c,path+h.name+'/'));return o}
+async function ew(e){if(e.isFile)return[{file:await new Promise((a,b)=>e.file(a,b)),path:e.fullPath}];const r=e.createReader(),o=[];for(;;){const l=await new Promise((a,b)=>r.readEntries(a,b));if(!l.length)return o;for(const c of l)o.push(...await ew(c))}}
+const local=self===top&&'showOpenFilePicker'in self; // als eigene Datei geöffnet: direktes Überschreiben möglich
+const via=(fn,inp)=>async()=>{if(!local)return $(inp).click();try{const r=await fn(),o=[];for(const h of[].concat(r))o.push(...await hw(h));take(o)}catch(e){if(e.name!=='AbortError')$(inp).click()}};
+$('bAdd').onclick=via(()=>showOpenFilePicker({multiple:true}),'iAdd');$('bDir').onclick=via(()=>showDirectoryPicker({mode:'readwrite'}),'iDir');
+let dragN=0;addEventListener('dragenter',()=>{dragN++;document.body.classList.add('drag')});addEventListener('dragleave',()=>{if(--dragN<=0){dragN=0;document.body.classList.remove('drag')}});addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',async e=>{e.preventDefault();dragN=0;document.body.classList.remove('drag');const fs=plain(e.dataTransfer.files),its=[...e.dataTransfer.items].filter(i=>i.kind==='file').map(i=>[local&&i.getAsFileSystemHandle?i.getAsFileSystemHandle().catch(()=>null):null,i.webkitGetAsEntry?.()]);
+ const o=[];try{for(const[h,en]of its){const x=await h;o.push(...x?await hw(x):en?await ew(en):[])}}catch{o.length=0}take(o.length?o:fs)});
+
+// --- Speichern ---
+const build=t=>Core.write(t.r,t.v,t.pic===t.r.pic?undefined:t.pic);
+function names(l){const T=$('oTpl').value,seen=new Map;return l.map(t=>{const ext=t.name.match(/\.[^.]+$/)?.[0]||'';let n=T&&t.v.title?T.replace(/\{(\w+)\}/g,(_,k)=>k==='track'?(t.v.track?t.v.track.padStart(2,'0'):''):t.v[k]).replace(/^[\s-]+|[\s-]+$/g,''):stem(t.name);n=n.replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').slice(0,150)||'Song';let f=n+ext,i=2;while(seen.has(f.toLowerCase()))f=`${n} (${i++})${ext}`;seen.set(f.toLowerCase());return f})}
+async function give(blob,name){if(saver){await saver.save({filename:name,data:blob});return}
+ if(self!==top)throw Error('Speichern ist in dieser Ansicht nicht möglich. Öffne die Seite im Chrome-Browser und lade sie neu.');
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
+const why=e=>e.code==='declined'?'Speichern abgebrochen.':'Speichern hat nicht geklappt: '+(e.message||e.code);
+const lock=async fn=>{if(busy)return;busy=true;try{await fn()}catch(e){say(why(e))}finally{busy=false;list()}};
+$('bZip').onclick=()=>lock(async()=>{const l=scope(),ns=names(l),fs=[];say('Dateien werden vorbereitet …');
+ for(const[i,t]of l.entries())try{fs.push({name:ns[i],blob:build(t)})}catch(e){throw Error(`${t.name}: ${e.message}`)}
+ if(l.length===1&&(!saver||/\.(mp3|m4a|mp4)$/i.test(ns[0])))await give(fs[0].blob,ns[0]);
+ else await give(await Core.zip(fs,i=>say(`Packe ${i} von ${fs.length} …`)),'Musik fertig.zip');
+ for(const t of l){t.base={...t.v};t.bPic=t.pic;t.saved=true}say(`${l.length} Song(s) fertig. Du findest sie unter „Downloads“.`)});
+let sure=0;
+$('bOver').onclick=()=>{const l=scope().filter(t=>t.h&&dirty(t));if(!l.length){say('Es gibt keine Änderungen zum Überschreiben.');return}
+ if(!sure){sure=setTimeout(()=>{sure=0;$('bOver').textContent='Originale überschreiben'},5000);$('bOver').textContent=`Wirklich ${l.length} Datei(en) überschreiben?`;return}
+ clearTimeout(sure);sure=0;$('bOver').textContent='Originale überschreiben';
+ lock(async()=>{let n=0;const bad=[];for(const t of l){say(`Schreibe ${n+1} von ${l.length}: ${t.name}`);let w;try{if(await t.h.requestPermission?.({mode:'readwrite'})==='denied')throw Error('keine Erlaubnis');const b=build(t);w=await t.h.createWritable();await w.write(b);await w.close();w=null;await load(t,await t.h.getFile());t.saved=true;n++}catch(e){await w?.abort().catch(()=>{});bad.push(`${t.name}: ${e.message}`)}}
+ undo=[];$('au').dataset.id='';edit();say(`${n} Original(e) überschrieben.${bad.length?'\nNicht geklappt: '+bad.join('; '):''}`)})};
+$('bSaveC').onclick=()=>lock(async()=>{const t=pick()[0];await give(picBlob(t.pic),stem(t.name)+(t.pic.mime==='image/png'?'.png':'.jpg'))});
+$('bCsv').onclick=()=>lock(async()=>{const q=s=>{s=String(s??'');if(/^[=+@-]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'},l=scope();await give(new Blob(['\ufeff'+[['Datei','Format','Dauer',...FIELDS.map(f=>f[1])],...l.map(t=>[t.name,t.tech.Format,time(t.tech.sec),...FIELDS.map(f=>t.v[f[0]])])].map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv'}),'Musikliste.csv')});
+if('serviceWorker'in navigator&&isSecureContext&&location.protocol!=='file:')navigator.serviceWorker.register('../sw.js').catch(()=>{});
+addEventListener('beforeunload',e=>{if(tr.some(dirty))e.preventDefault()});
+draw();
+}
+</script></body></html>

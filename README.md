@@ -33,4 +33,13 @@ Dazu CD- und Vinyl-Artwork in den Bildgrößen von elasticStage.
 - Speichern als JPG, PNG oder leere Vorlage; warnt bei weniger als 2000 px
 - Beschnitt (3 mm), Sicherheitsabstand und Mittelloch sind Richtwerte – verbindlich ist die Vorschau bei elasticStage
 
+### Musikdateien (Bereich `musik/`)
+
+**Adresse:** https://mbverlagberlin-afk.github.io/cover-anpasser/musik/
+
+- Liest Titel, Künstler und Genre aus dem Cover (Texterkennung im Browser) und dem Dateinamen
+- Schreibt Angaben und Cover in MP3, WAV, AIFF, FLAC und M4A, der Klang bleibt unverändert
+- Vorgaben, Titelnummern und fortlaufende ISRC für viele Songs auf einmal
+- Texterkennung: Tesseract.js, liegt in `musik/lib/` (Apache-Lizenz 2.0)
+
 Alle Bilder bleiben auf dem eigenen Gerät – nichts wird hochgeladen.

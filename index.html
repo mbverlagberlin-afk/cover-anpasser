@@ -104,6 +104,7 @@ body.simple #gal{grid-template-columns:repeat(4,minmax(0,1fr))}
 <button data-v="cd" aria-pressed="false">CD</button>
 <button data-v="vinyl" aria-pressed="false">Vinyl</button>
 </div>
+<a class="btn sec" id="toMusic" href="musik/" style="margin-top:10px;text-decoration:none">Musikdateien: Titel, Künstler, Genre und Cover eintragen</a>
 </section>
 
 <div id="musicSide" hidden>
@@ -848,6 +849,7 @@ let dl=null;
 if(window.claude&&window.claude.use) window.claude.use("downloads").then(d=>dl=d).catch(()=>{});
 function toast(t){const el=$("#toast");el.textContent=t;el.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>el.style.display="none",4500)}
 const CAP=window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()?window.Capacitor:null;
+if(CAP)$("#toMusic").hidden=true; // Bereich Musik gibt es nur in der Web-App
 const b64=blob=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=no;r.readAsDataURL(blob)});
 async function saveFile(name,blob){
   if(CAP){
