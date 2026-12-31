@@ -10,7 +10,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=Playfair+Display:wght@700&family=Montserrat:wght@600&family=Merriweather:wght@700&family=Bebas+Neue&family=Lora:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=Playfair+Display:wght@700&family=Montserrat:wght@600&family=Merriweather:wght@700&family=Bebas+Neue&family=Lora:wght@600;700&family=Anton&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0b10,#e8ebf5);--mute:light-dark(#5a6072,#9aa1b8);--zone:light-dark(#eef2ff,#141a30);--line:light-dark(#d5dbef,#263056);--acc:#1240e0;--acc2:light-dark(#1240e0,#7d9bff);--warn:light-dark(#b42318,#ff8a80);--ok:light-dark(#087443,#5fd39a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -114,8 +114,31 @@ body.simple #gal{grid-template-columns:repeat(4,minmax(0,1fr))}
 <p id="oneWarn" class="small" style="color:var(--warn)" hidden></p>
 <button class="btn sec" id="mAll" style="margin-top:10px" hidden>Alle Bilder noch einmal speichern</button>
 </section>
-<details id="more">
-<summary>Selbst anpassen (nicht nötig)</summary>
+<details id="more" open>
+<summary>Anpassen</summary>
+<section class="card" id="adjCard">
+<h2>Bild anpassen</h2>
+<label for="mPart">Welches Bild?</label>
+<select id="mPart"></select>
+<div id="adjAuto">
+<label>Hintergrundbild (Texte bleiben darüber)</label>
+<div class="btns"><button class="btn sec" id="bgPick">Hintergrundbild wählen</button><button class="btn sec" id="bgAll">Dieses Hintergrundbild für alle Bilder</button><button class="linkbtn" id="bgClear">Wieder das Cover nehmen</button></div>
+<label for="adj-bz">Größe Hintergrundbild <output></output></label><input type="range" id="adj-bz" min="0.3" max="3" step="0.01">
+<label for="adj-bx">Hintergrund links / rechts <output></output></label><input type="range" id="adj-bx" min="-0.5" max="0.5" step="0.005">
+<label for="adj-by">Hintergrund hoch / runter <output></output></label><input type="range" id="adj-by" min="-0.5" max="0.5" step="0.005">
+<label for="adj-dk">Abdunkeln <output></output></label><input type="range" id="adj-dk" min="0" max="1" step="0.01">
+<label for="adj-ts">Größe Schrift <output></output></label><input type="range" id="adj-ts" min="0.5" max="1.6" step="0.01">
+<label for="adj-tx">Schrift links / rechts <output></output></label><input type="range" id="adj-tx" min="-0.5" max="0.5" step="0.005">
+<label for="adj-ty">Schrift hoch / runter <output></output></label><input type="range" id="adj-ty" min="-0.5" max="0.5" step="0.005">
+<div class="btns" style="margin-top:8px"><button class="btn sec" id="adjAll">Diese Einstellungen für alle Bilder</button><button class="linkbtn" id="adjReset">Zurücksetzen</button></div>
+</div>
+<h3 style="font-size:16px;margin-top:14px">Farben (gelten für alle Bilder)</h3>
+<div class="row"><div><label for="col-bg">Hintergrund</label><input type="color" id="col-bg"></div><div><label for="col-ink">Schrift</label><input type="color" id="col-ink"></div><div><label for="col-acc">Akzent</label><input type="color" id="col-acc"></div></div>
+<button class="linkbtn" id="colReset">Farben wieder automatisch</button>
+<label for="mSize">Bildgröße in Pixel (2000 bis 4000)</label>
+<input type="number" id="mSize" min="2000" max="4000" step="100" inputmode="numeric">
+<div class="figs" id="mFigs"></div>
+</section>
 <section class="card">
 <h2><span class="num">1</span>Texte und Musiktitel</h2>
 <div class="drop" id="mFolder" data-slot="folder"><img alt="" hidden><span></span></div>
@@ -137,29 +160,24 @@ body.simple #gal{grid-template-columns:repeat(4,minmax(0,1fr))}
 <textarea id="aLyrics" rows="3"></textarea></div>
 <div class="row">
 <div><label for="aStyle">Hintergrund</label><select id="aStyle"><option value="blur">Cover unscharf</option><option value="art">Cover scharf, abgedunkelt</option><option value="dark">Dunkle Coverfarbe</option><option value="light">Hell</option></select></div>
-<div><label for="aFont">Schrift</label><select id="aFont"><option value="Montserrat|600">Montserrat</option><option value="Playfair Display|700">Playfair Display</option><option value="Merriweather|700">Merriweather</option><option value="Lora|600">Lora</option><option value="Bebas Neue|400">Bebas Neue</option></select></div>
+<div><label for="aFont">Schrift</label><select id="aFont"><option value="Montserrat|600">Montserrat</option><option value="Playfair Display|700">Playfair Display</option><option value="Merriweather|700">Merriweather</option><option value="Lora|600">Lora</option><option value="Bebas Neue|400">Bebas Neue</option><option value="Anton|400">Anton</option></select></div>
 </div>
 </section>
 <section class="card">
 <h2><span class="num">2</span><span id="mHead"></span></h2>
 <label for="mBooklet">Booklet (12 Seiten, zusätzlich)</label>
 <select id="mBooklet"><option value="none">Ohne Booklet</option><option value="spread">Doppelseiten (Querformat 2:1)</option><option value="single">Einzelne Seiten (Quadrat)</option></select>
-<label for="mPart">Motiv</label>
-<select id="mPart"></select>
 <div id="mWideRow"><label for="mWide">Inhalt des Landscape-Bilds</label>
 <select id="mWide"><option value="outer">Back + Front nebeneinander</option><option value="inner">Cover + Titelliste</option></select></div>
-<label for="mSize">Bildgröße</label>
-<select id="mSize"></select>
-<div class="figs" id="mFigs"></div>
 <p class="small">Bildgrößen laut elasticStage (Artwork-Seite, Stand Dez. 2026): quadratisch 2000 bis 4000 px, Querformat 4000 × 2000 bis 8000 × 4000 px, JPG oder PNG, höchstens 300 MB.</p>
 </section>
 <section class="card">
-<h2><span class="num">3</span>Bild zu diesem Motiv</h2>
+<h2><span class="num">3</span>Fertiges Bild (ersetzt das ganze Motiv)</h2>
 <div class="slot" style="margin-top:0">
 <h3><span id="mSlotName"></span> <button class="linkbtn" id="mReset">Zentrieren</button></h3>
 <div class="drop" id="mDrop" data-slot="m-cd-front"><img alt="" hidden><span></span></div>
 <div id="mImgCtl">
-<label for="mZoom">Zoom</label><input type="range" id="mZoom" min="1" max="3" step="0.01" value="1">
+<label for="mZoom">Größe</label><input type="range" id="mZoom" min="0.3" max="3" step="0.01" value="1">
 <label for="mFit">Wie anpassen?</label>
 <select id="mFit">
 <option value="cover">Füllen und überstehende Ränder abschneiden</option>
@@ -307,7 +325,7 @@ body.simple #gal{grid-template-columns:repeat(4,minmax(0,1fr))}
 <span id="lgBarcode"><i style="background:rgba(255,255,255,.85);border:1px solid #888"></i>Barcode-Platz freihalten</span>
 </div>
 <p class="small" id="mNote" hidden>Beschnitt (3 mm), Sicherheitsabstand und Mittelloch sind Richtwerte. Verbindlich ist die Vorschau bei elasticStage.</p>
-<p class="small">Tipp: Im Bild ziehen verschiebt das Motiv.</p>
+<p class="small">Tipp: Im Bild ziehen verschiebt das Bild bzw. die Schrift.</p>
 <section class="card" style="margin-top:12px"><h2 style="font-size:18px;margin:0">Prüfung</h2><ul id="checks"></ul></section>
 </div>
 </main>
@@ -319,7 +337,7 @@ body.simple #gal{grid-template-columns:repeat(4,minmax(0,1fr))}
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const SIZES=[["Klein",135,215],["Mittel 1",155,235],["Mittel 2",170,240],["Groß 1",193,260],["A5",148,210],["A4",210,297],["Großes Viereck",200,200],["Liegend (Querformat)",210,155],["Taschenbuch",110,180],["Taschenbuch",120,190]];
 const DPI=300, MINDPI=250;
-const S={product:"book",aArtist:"",aAlbum:"",aYear:"",aLabel:"",aTracks:"",aSplit:"",aCredits:"",aLyrics:"",aStyle:"blur",aFont:"Montserrat|600",mBooklet:"none",mWide:"outer",mPart:"front",mSize:4000,mFit:"cover",mColor:"#000000",binding:"soft",size:1,paper:"cream",pages:144,mode:"parts",fit:"smart",oldSpine:"",
+const S={product:"book",aArtist:"",aAlbum:"",aYear:"",aLabel:"",aTracks:"",aSplit:"",aCredits:"",aLyrics:"",aStyle:"blur",aFont:"Montserrat|600",mBooklet:"none",mWide:"outer",mPart:"front",mSize:4000,mFit:"cover",mColor:"#000000",adj:{},colBg:"",colInk:"",colAcc:"",binding:"soft",size:1,paper:"cream",pages:144,mode:"parts",fit:"smart",oldSpine:"",
   cBack:"#1d2340",cSpine:"#1d2340",title:"",author:"",font:"Montserrat|600",tColor:"#ffffff",tSize:.55,tDir:"down",guides:true,barcode:true,
   t:{front:{z:1,ox:0,oy:0},back:{z:1,ox:0,oy:0},full:{z:1,ox:0,oy:0}}};
 const IMG={front:null,back:null,full:null};
@@ -384,7 +402,7 @@ function mBlur(img,g){ // stark verkleinern und weich vergrößern – klappt oh
 function drawArt(ctx,k,img,g,t){
   if(S.mFit==="color"){ctx.fillStyle=S.mColor;ctx.fillRect(0,0,g.W*k,g.H*k)}
   if(S.mFit==="blur") ctx.drawImage(blurOf(img,g),0,0,g.W*k,g.H*k);
-  const d=mRect(img,g,t);ctx.save();clip(ctx,k,g.front);ctx.drawImage(img,d[0]*k,d[1]*k,d[2]*k,d[3]*k);ctx.restore();
+  const d=mRect(img,g,t);if(S.mFit==="cover"&&t.z<1){ctx.fillStyle=S.colBg||S.mColor;ctx.fillRect(0,0,g.W*k,g.H*k)}ctx.save();clip(ctx,k,g.front);ctx.drawImage(img,d[0]*k,d[1]*k,d[2]*k,d[3]*k);ctx.restore();
 }
 function blurOf(img,g){const n=g.wide?"blurW":"blurQ";return img[n]||(img[n]=mBlur(img,g))}
 function mRender(ctx,k,opt,g){
@@ -415,7 +433,8 @@ function sides(){
 }
 function lyricBlocks(){
   const out=[];let cur=null;
-  for(const l of S.aLyrics.replace(/\r/g,"").split("\n")){const m=l.match(/^#\s*(.+)/);if(m)out.push(cur={t:m[1].trim(),l:[]});else if(cur||l.trim()){if(!cur)out.push(cur={t:"",l:[]});cur.l.push(l.trim())}}
+  for(const l of S.aLyrics.replace(/\r/g,"").split("\n")){if(/^\s*\[[^\]]*\]\s*$/.test(l))continue; // [Verse], [Solo] … nicht ins Booklet
+    const m=l.match(/^#\s*(.+)/);if(m)out.push(cur={t:m[1].trim(),l:[]});else if(cur||l.trim()){if(!cur)out.push(cur={t:"",l:[]});cur.l.push(l.trim())}}
   for(const b of out){while(b.l.length&&!b.l[b.l.length-1])b.l.pop();while(b.l.length&&!b.l[0])b.l.shift()}
   return out.filter(b=>b.l.length);
 }
@@ -430,16 +449,28 @@ function palette(img){
 }
 function look(){
   const p=palette(cov()),light=S.aStyle==="light";
-  return {light,ink:light?`hsl(${p.h} ${p.s*.5}% 14%)`:"#fff",soft:light?`hsl(${p.h} ${p.s*.3}% 32%)`:"rgba(255,255,255,.8)",
+  const r={light,ink:light?`hsl(${p.h} ${p.s*.5}% 14%)`:"#fff",soft:light?`hsl(${p.h} ${p.s*.3}% 32%)`:"rgba(255,255,255,.8)",
     acc:light?`hsl(${p.h} ${p.s}% 32%)`:`hsl(${p.h} ${p.s*1.2}% 78%)`,bg:light?`hsl(${p.h} ${p.s*.5}% 95%)`:`hsl(${p.h} ${p.s*.7}% 13%)`};
+  if(S.colBg)r.bg=S.colBg;if(S.colInk)r.ink=r.soft=S.colInk;if(S.colAcc)r.acc=S.colAcc;
+  return r;
 }
 const hf=(ctx,z)=>{const [f,w]=S.aFont.split("|");ctx.font=`${w} ${z}px "${f}",sans-serif`};
 const bf=(ctx,z)=>ctx.font=`500 ${z}px Inter,sans-serif`;
+const ADJ0={bz:1,bx:0,by:0,dk:null,ts:1,tx:0,ty:0};
+const adj=()=>({...ADJ0,...S.adj[mKey()]});
+const dkDefault=()=>S.aStyle==="blur"?.6:S.aStyle==="art"?.62:0;
 function bgFill(ctx,s){
-  const c=look();ctx.fillStyle=c.bg;ctx.fillRect(0,0,s,s);
+  const c=look(),a=adj(),own=IMG["bg-"+mKey()],im=own||cov();
+  ctx.fillStyle=c.bg;ctx.fillRect(0,0,s,s);
   const bare=!S.aArtist&&!S.aAlbum&&!S.aTracks.trim(); // ohne Text nichts abdunkeln
-  if(S.aStyle==="art"){drawCover(ctx,cov(),[0,0,s,s],{z:1,ox:0,oy:0},1);if(!bare){ctx.fillStyle="rgba(0,0,0,.62)";ctx.fillRect(0,0,s,s)}}
-  if(S.aStyle==="blur"){ctx.drawImage(blurOf(cov(),{W:1,H:1}),0,0,s,s);ctx.fillStyle=bare?"rgba(0,0,0,.15)":"rgba(0,0,0,.6)";ctx.fillRect(0,0,s,s)}
+  if(own||S.aStyle==="art"||S.aStyle==="blur"){
+    const src=!own&&S.aStyle==="blur"?blurOf(im,{W:1,H:1}):im,q=Math.max(s/src.width,s/src.height)*a.bz,w=src.width*q,h=src.height*q;
+    ctx.save();ctx.beginPath();ctx.rect(0,0,s,s);ctx.clip();ctx.drawImage(src,(s-w)/2+a.bx*s,(s-h)/2+a.by*s,w,h);ctx.restore();
+    const dk=a.dk??(own?.5:bare?.15:dkDefault());
+    if(dk>0){ctx.save();ctx.globalAlpha=dk;ctx.fillStyle=S.colBg||(S.aStyle==="light"?c.bg:"#000");ctx.fillRect(0,0,s,s);ctx.restore()}
+  }
+  // alles, was danach gezeichnet wird (die Schrift), verschieben und skalieren
+  ctx.translate(s/2+a.tx*s,s/2+a.ty*s);ctx.scale(a.ts,a.ts);ctx.translate(-s/2,-s/2);
 }
 function wrap(ctx,txt,w){
   const out=[];for(const para of String(txt).split("\n")){let l="";for(const word of para.split(/\s+/)){const n=l?l+" "+word:word;if(l&&ctx.measureText(n).width>w){out.push(l);l=word}else l=n}out.push(l)}return out;
@@ -494,14 +525,14 @@ function bookPage(ctx,n,s){
   if(n===1){const H=(S.product==="cd"?120:315)+6;const t=S.t[`m-${S.product}-front`]||{z:1,ox:0,oy:0};drawArt(ctx,s/H,cov(),{W:H,H,front:[0,0,H,H]},t)}
   else if(n===2){bgFill(ctx,s);const y=head(ctx,S.aAlbum,s/2,s*.38,w,s*.1,3,c.ink,"center");head(ctx,S.aArtist,s/2,y+s*.03,w,s*.045,2,c.acc,"center")}
   else if(n===3){bgFill(ctx,s);const y=head(ctx,"Titel",m,s*.1,w,s*.06,1,c.ink);tracklist(ctx,s,y+s*.03,s*.9)}
-  else if(n<=9){
-    const i=n-4;
+  else if(n<=(S.aCredits.trim()?9:11)){
+    const i=n-4,LP=S.aCredits.trim()?6:8;
     if(lyricBlocks().length){
-      const L=lyricPages(ctx,s,6),a=L.cols[i*2],b=L.cols[i*2+1];
+      const L=lyricPages(ctx,s,LP),a=L.cols[i*2],b=L.cols[i*2+1];
       if(!a) detail(ctx,s,i);
       else{bgFill(ctx,s);[a,b].forEach((col,j)=>(col||[]).forEach(o=>{o.h?hf(ctx,L.z*s*1.25):bf(ctx,L.z*s);ctx.fillStyle=o.h?c.acc:c.ink;ctx.textAlign="left";ctx.textBaseline="top";ctx.fillText(o.t,m+j*s*.415,m+o.y)}))}
     }else{ // ohne Songtexte: Titel über sechs Seiten verteilt
-      const per=Math.max(1,Math.ceil(tr.length/6)),t=tr.slice(i*per,(i+1)*per);
+      const per=Math.max(1,Math.ceil(tr.length/LP)),t=tr.slice(i*per,(i+1)*per);
       detail(ctx,s,i);
       if(t.length){const g=ctx.createLinearGradient(0,s*.25,0,s);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(.5,"rgba(0,0,0,.62)");g.addColorStop(1,"rgba(0,0,0,.85)");ctx.fillStyle=g;ctx.fillRect(0,0,s,s);
         const hh=Math.min(s*.17,s*.45/t.length);t.forEach((x,j)=>{const y=s*.9-(t.length-j)*hh;line(ctx,String(x.n).padStart(2,"0")+(x.d?"  ·  "+x.d:""),m,y,w,hh*.2,"rgba(255,255,255,.85)","left","top");head(ctx,x.t,m,y+hh*.28,w,hh*.42,1,"#fff")})}
@@ -589,7 +620,7 @@ function mAutoChecks(c){
   if(!S.aArtist||!S.aAlbum) c.push(["w","Künstler/in oder Albumtitel fehlt noch."]);
   if(S.product==="cd"&&t.length>12) c.push(["w",`${t.length} Titel: Die automatische Titelliste von elasticStage fasst bei CDs nur 12. Das betrifft nur deren Layout, nicht deine eigenen Bilder.`]);
   if(S.product==="vinyl"){const [a,b]=sides();c.push(["ok",`Seite A: ${a.length} Titel, Seite B: ${b.length} Titel. Die Aufteilung muss zu deinen Tracks bei elasticStage passen.`])}
-  if(/^b[ks]/.test(S.mPart)&&lyricBlocks().length&&lyrCut) c.push(["w","Die Songtexte sind zu lang für 6 Booklet-Seiten. Das Ende fehlt – bitte kürzen."]);
+  if(/^b[ks]/.test(S.mPart)&&lyricBlocks().length&&lyrCut) c.push(["w","Die Songtexte sind zu lang für die Booklet-Seiten. Das Ende fehlt – bitte kürzen."]);
   if(S.mPart==="back") c.push(["ok","Unten rechts bleibt Platz für einen Barcode. Ob und wo elasticStage ihn druckt, zeigt deren Vorschau."]);
 }
 function mSync(){
@@ -602,8 +633,8 @@ function mSync(){
   fd.querySelector("span").textContent=AL.info||(canDir?"Ordner antippen oder hierher ziehen (Cover + Musik)":"Cover und Musikdateien zusammen auswählen");
   $("#mHead").textContent=S.product==="cd"?"Deine CD":"Deine Schallplatte";
   $("#mPart").innerHTML=ps.map(p=>`<option value="${p}">${mName(p)}</option>`).join("");$("#mPart").value=S.mPart;
-  const f=isWide(S.mPart)?2:1;
-  $("#mSize").innerHTML=[[4000,"Maximum, empfohlen"],[3000,"empfohlen"],[2000,"Minimum"]].map(([v,t])=>`<option value="${v}">${v*f} × ${v} px (${t})</option>`).join("");$("#mSize").value=S.mSize;
+  if(document.activeElement!==$("#mSize"))$("#mSize").value=S.mSize;
+  adjSync();
   $("#mSlotName").textContent=mName(S.mPart);$("#mFit").value=S.mFit;$("#mColor").value=S.mColor;$("#mColorRow").hidden=S.mFit!=="color";
   $("#mZoom").value=mT().z;
   const im=mImg(),auto=mAuto(),d=$("#mDrop"),th=d.querySelector("img");d.dataset.slot=mKey();th.hidden=!im;if(im)th.src=im.src;else th.removeAttribute("src");
@@ -615,7 +646,7 @@ const fmt=v=>v.toLocaleString("de-DE",{minimumFractionDigits:1,maximumFractionDi
 // ---------- drawing ----------
 function coverRect(img,rect,t){
   const [x,y,w,h]=rect, s=Math.max(w/img.width,h/img.height)*t.z, dw=img.width*s, dh=img.height*s;
-  const mx=(dw-w)/2,my=(dh-h)/2; t.ox=Math.max(-mx,Math.min(mx,t.ox)); t.oy=Math.max(-my,Math.min(my,t.oy));
+  const mx=Math.abs(dw-w)/2,my=Math.abs(dh-h)/2; t.ox=Math.max(-mx,Math.min(mx,t.ox)); t.oy=Math.max(-my,Math.min(my,t.oy));
   return [x+w/2+t.ox-dw/2, y+h/2+t.oy-dh/2, dw, dh];
 }
 function clip(ctx,k,[x,y,w,h]){ctx.beginPath();ctx.rect(x*k,y*k,w*k,h*k);ctx.clip()}
@@ -769,7 +800,7 @@ function seg(id,key,after){
 function vis(){
   const mus=S.product!=="book";
   $("#musicSide").hidden=!mus;$("#bookSide").hidden=mus;$("#mNote").hidden=!mus;
-  document.body.classList.toggle("simple",mus&&!$("#more").open);
+  document.body.classList.toggle("simple",mus&&!cov());
   if(mus){
     const c=cov(),q=c?Math.min(c.width,c.height):0;
     $("#mOne").textContent=c?"Neues Bild auswählen":"Bild auswählen";$("#mAll").hidden=!c;
@@ -788,7 +819,26 @@ function vis(){
   $("#dlJpg").hidden=eb;$("#dlPdf").hidden=eb;
 }
 seg("#product","product",vis);
-for(const [id,key,conv] of [["mPart","mPart",v=>v],["mSize","mSize",v=>+v],["mFit","mFit",v=>v],["mColor","mColor",v=>v],["mWide","mWide",v=>v]])
+// ---------- Bild anpassen ----------
+const KEYS=["bz","bx","by","dk","ts","tx","ty"];
+const hex=c=>{const x=document.createElement("canvas").getContext("2d");x.fillStyle=c;return x.fillStyle};
+function adjSync(){
+  const auto=mAuto()&&!(S.mPart==="front");$("#adjAuto").hidden=!auto;
+  const a=adj();
+  for(const k of KEYS){const e=$("#adj-"+k),v=k==="dk"?a.dk??(IMG["bg-"+mKey()]?.5:dkDefault()):a[k];e.value=v;e.previousElementSibling.querySelector("output").textContent=Math.round(v*100)+" %"}
+  const has=!!IMG["bg-"+mKey()];$("#bgClear").hidden=$("#bgAll").hidden=!has;
+  if(cov()){const c=look();$("#col-bg").value=hex(c.bg);$("#col-ink").value=hex(c.ink);$("#col-acc").value=hex(c.acc)}
+}
+const allKeys=()=>mParts().map(p=>`m-${S.product}-${p}`);
+for(const k of KEYS)$("#adj-"+k).addEventListener("input",e=>{(S.adj[mKey()]||(S.adj[mKey()]={}))[k]=+e.target.value;adjSync();save();draw()});
+$("#adjReset").onclick=()=>{delete S.adj[mKey()];adjSync();save();draw()};
+$("#adjAll").onclick=()=>{for(const k of allKeys())S.adj[k]={...S.adj[mKey()]};save();draw();toast("Für alle Bilder übernommen.")};
+$("#bgPick").onclick=()=>{target="bg-"+mKey();inp.click()};
+$("#bgAll").onclick=()=>{const im=IMG["bg-"+mKey()];for(const k of allKeys())IMG["bg-"+k]=im;draw();toast("Hintergrundbild für alle Bilder übernommen.")};
+$("#bgClear").onclick=()=>{delete IMG["bg-"+mKey()];adjSync();draw()};
+for(const [id,key] of [["col-bg","colBg"],["col-ink","colInk"],["col-acc","colAcc"]])$("#"+id).addEventListener("input",e=>{S[key]=e.target.value;lyrCache={};save();draw()});
+$("#colReset").onclick=()=>{S.colBg=S.colInk=S.colAcc="";adjSync();save();draw()};
+for(const [id,key,conv] of [["mPart","mPart",v=>v],["mSize","mSize",v=>Math.max(2000,Math.min(4000,Math.round(+v)||4000))],["mFit","mFit",v=>v],["mColor","mColor",v=>v],["mWide","mWide",v=>v]])
   $("#"+id).addEventListener(id==="mColor"?"input":"change",e=>{S[key]=conv(e.target.value);vis();save();draw()});
 $("#mZoom").addEventListener("input",e=>{mT().z=+e.target.value;draw()});
 $("#mReset").onclick=()=>{S.t[mKey()]={z:1,ox:0,oy:0};mSync();draw()};
@@ -818,7 +868,7 @@ inp.onchange=()=>{if(inp.files[0])load(target,inp.files[0]);inp.value=""};
 function load(slot,file){
   if(!/^image\/(jpeg|png|webp|gif|bmp)$/.test(file.type)){toast("Bitte ein JPG- oder PNG-Bild wählen.");return}
   const url=URL.createObjectURL(file), im=new Image();
-  im.onload=()=>{IMG[slot]=im;im.fname=file.name;S.t[slot]={z:1,ox:0,oy:0};if(slot.startsWith("m-")){mSync();draw();return}const z=$("#z-"+slot);if(z)z.value=1;
+  im.onload=()=>{IMG[slot]=im;im.fname=file.name;S.t[slot]={z:1,ox:0,oy:0};if(slot.startsWith("m-")||slot.startsWith("bg-")){mSync();draw();return}const z=$("#z-"+slot);if(z)z.value=1;
     const d=$(`.drop[data-slot=${slot}]`);const th=d.querySelector("img");th.src=url;th.hidden=false;
     d.querySelector("span").textContent=`${file.name} · ${im.width} × ${im.height} px`;draw()};
   im.onerror=()=>toast("Dieses Bild konnte nicht geöffnet werden.");im.src=url;
@@ -835,13 +885,15 @@ let drag=null;
 pv.addEventListener("pointerdown",e=>{
   const g=geom(),r=pv.getBoundingClientRect(),x=(e.clientX-r.left)/pk;
   let slot=null;
-  if(g.mus){if(mImg()){mT();slot=mKey()}}
+  if(g.mus){if(mImg()){mT();slot=mKey()}else if(mAuto())slot="text"}
   else if(S.mode==="full"&&!g.eb){if(IMG.full&&S.fit==="cover")slot="full"}
   else if(g.eb||x>=g.front[0]){if(IMG.front)slot="front"}else if(x<g.back[2]&&IMG.back)slot="back";
   if(!slot)return;drag={slot,x:e.clientX,y:e.clientY};pv.setPointerCapture(e.pointerId);pv.style.cursor="grabbing";
 });
-pv.addEventListener("pointermove",e=>{if(!drag)return;const t=S.t[drag.slot];t.ox+=(e.clientX-drag.x)/pk;t.oy+=(e.clientY-drag.y)/pk;drag.x=e.clientX;drag.y=e.clientY;draw()});
-const end=()=>{drag=null;pv.style.cursor="grab"};pv.addEventListener("pointerup",end);pv.addEventListener("pointercancel",end);
+pv.addEventListener("pointermove",e=>{if(!drag)return;
+  if(drag.slot==="text"){const a=S.adj[mKey()]||(S.adj[mKey()]={}),h=geom().H*pk,cl=v=>Math.max(-.5,Math.min(.5,v));a.tx=cl((a.tx||0)+(e.clientX-drag.x)/h);a.ty=cl((a.ty||0)+(e.clientY-drag.y)/h);drag.x=e.clientX;drag.y=e.clientY;adjSync();draw();return}
+  const t=S.t[drag.slot];t.ox+=(e.clientX-drag.x)/pk;t.oy+=(e.clientY-drag.y)/pk;drag.x=e.clientX;drag.y=e.clientY;draw()});
+const end=()=>{if(drag&&drag.slot==="text")save();drag=null;pv.style.cursor="grab"};pv.addEventListener("pointerup",end);pv.addEventListener("pointercancel",end);
 const ro=new ResizeObserver(()=>draw());ro.observe(pv.parentElement);
 
 // ---------- export ----------
