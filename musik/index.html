@@ -43,7 +43,7 @@ body.in{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:h
 </style><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap" rel="stylesheet"><link rel="stylesheet" href="../studio.css"></head><body><script>if(self!==top)document.body.classList.add('in')</script>
 <header><div class="in"><h1>Musik</h1><p><a href="../">Zurück zu MediaStudio</a></p></div></header>
 <input type="file" id="iAdd" multiple hidden accept=".mp3,.wav,.aif,.aiff,.flac,.m4a,.mp4,image/*"><input type="file" id="iDir" webkitdirectory hidden><input type="file" id="iImg" multiple hidden accept="image/*"><input type="file" id="iOne" hidden accept="image/*">
-<div id="bar"><button class="p" id="bAdd">Songs und Cover öffnen</button><button id="bDir">Ordner öffnen</button><button id="bImg" hidden>Cover öffnen</button><button id="bUndo" hidden disabled>Rückgängig</button><div id="out" hidden><span id="outI"></span><label>Dateiname<select id="oTpl"><option value="">Unverändert</option><option value="{artist} - {title}">Künstler - Titel</option><option value="{track} - {title}">Nummer - Titel</option><option value="{track} - {artist} - {title}">Nummer - Künstler - Titel</option></select></label><button id="bCsv">Liste als CSV</button><button id="bOver" hidden>Originale überschreiben</button><button class="p" id="bZip">Fertige Songs speichern</button></div></div>
+<div id="bar"><button class="p" id="bAdd">Songs und Cover öffnen</button><button id="bDir">Ordner öffnen</button><button id="bImg" hidden>Cover öffnen</button><button id="bUndo" hidden disabled>Rückgängig</button><div id="out" hidden><span id="outI"></span><label>Dateiname<select id="oTpl"><option value="">Unverändert</option><option value="{artist} - {title}">Künstler - Titel</option><option value="{track} - {title}">Nummer - Titel</option><option value="{track} - {artist} - {title}">Nummer - Künstler - Titel</option></select></label><button id="bAlbum" class="p">Album zusammenstellen</button><button id="bCsv">Liste als CSV</button><button id="bOver" hidden>Originale überschreiben</button><button class="p" id="bZip">Fertige Songs speichern</button></div></div>
 <main><div>
 
 <div id="msg" role="status" hidden></div>
@@ -58,9 +58,17 @@ body.in{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:h
 <section class="card" id="ed" hidden><h2><span id="edT"></span></h2>
 <div id="cov"><img id="big" alt="Cover"><div><button class="p big" id="bRead">Aus Cover und Titel auslesen</button><button id="bStop" hidden>Anhalten</button><p class="hint" id="covI"></p><div class="row"><button id="bOne">Cover wählen</button><button id="bFix">Größe anpassen</button><button id="bSaveC">Cover speichern</button><button id="bNoC">Cover entfernen</button></div></div></div>
 <div class="grid" id="fld"></div><datalist id="gl"></datalist><div id="seen" hidden></div><audio id="au" controls></audio>
+<div id="ton"><h2 style="margin-top:16px">Ton nacharbeiten (WAV)</h2><div class="row"><label class="c"><input type="checkbox" id="tTrim" checked>Stille am Anfang und Ende abschneiden</label><label class="c"><input type="checkbox" id="tNorm" checked>Lautstärke angleichen</label></div><div class="row"><label>Einblenden (Sekunden)<input id="tIn" type="number" min="0" max="20" step="0.5" value="0"></label><label>Ausblenden (Sekunden)<input id="tOut" type="number" min="0" max="30" step="0.5" value="2"></label></div><div class="row"><button class="p" id="tGo">Ton bearbeiten</button><button id="tBack">Original wiederherstellen</button></div><p class="hint">Gilt für die ausgewählten WAV-Dateien. Deine Dateien auf dem Gerät bleiben unverändert, bis du die fertigen Songs speicherst.</p></div>
 <details><summary>Weitere Angaben</summary><div class="grid" id="fld2"></div></details>
 <details id="rawD"><summary>Alles Ausgelesene anzeigen</summary><table id="raw"></table></details></section>
-</div></main><footer>Läuft komplett in deinem Browser. Deine Musik und deine Bilder werden nirgends hochgeladen. Texterkennung: Tesseract (Apache-Lizenz 2.0).</footer>
+</div></main>
+<dialog id="alb" style="width:min(760px,96vw);border:0;border-radius:12px;padding:20px;background:var(--bg);color:var(--ink)"><h2>Album zusammenstellen</h2>
+<div class="grid"><label class="w">Albumtitel<input id="aT"></label><label class="w">Künstler<input id="aA"></label><label>Genre<input id="aG" list="gl"></label><label>Jahr<input id="aY"></label></div>
+<div class="row"><img id="aImg" alt="Albumcover" style="width:120px;height:120px;object-fit:contain;border-radius:6px"><button id="aPic">Neues Albumcover wählen</button><input type="file" id="aFile" accept="image/*" hidden></div>
+<p class="hint">Reihenfolge mit den Pfeilen oder durch Ziehen ändern. „Herausnehmen“ lässt den Song in der Liste, nur nicht im Album.</p>
+<ol id="aList" style="padding-left:24px;max-height:40vh;overflow:auto"></ol>
+<div class="row"><button class="p" id="aOk">Album übernehmen</button><button id="aNo">Abbrechen</button><span class="hint" id="aMsg" role="status"></span></div></dialog>
+<footer>Läuft komplett in deinem Browser. Deine Musik und deine Bilder werden nirgends hochgeladen. Texterkennung: Tesseract (Apache-Lizenz 2.0).</footer>
 <script src="lib/tesseract.min.js"></script>
 <script id="core">
 // ---------- Lesen und Schreiben der Tags (ohne Oberfläche) ----------
@@ -280,7 +288,7 @@ const NOPIC='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.
 const say=s=>{$('msg').textContent=s;$('msg').hidden=!s};
 const pick=()=>tr.filter(t=>sel.has(t.id)),scope=()=>sel.size>1?pick():tr;
 const url=p=>p?(p.url??=URL.createObjectURL(new Blob([p.data],{type:p.mime}))):NOPIC;
-const dirty=t=>t.pic!==t.bPic||FIELDS.some(([k])=>t.v[k]!==t.base[k]);
+const dirty=t=>!!t.edited||t.pic!==t.bPic||FIELDS.some(([k])=>t.v[k]!==t.base[k]);
 const good={isrc:s=>/^[A-Z]{2}[A-Z0-9]{3}\d{7}$/.test(s.replace(/[-\s]/g,'').toUpperCase()),barcode:s=>{const d=s.replace(/\D/g,'').padStart(13,'0');return d.length===13&&/^\d{12,13}$/.test(s.trim())&&[...d].reduce((a,c,i)=>a+c*(i%2?3:1),0)%10===0},date:s=>/^\d{4}(-\d\d(-\d\d)?)?/.test(s),bpm:s=>/^\d+([.,]\d+)?$/.test(s),track:s=>/^\d+$/.test(s),tracks:s=>/^\d+$/.test(s),disc:s=>/^\d+$/.test(s),discs:s=>/^\d+$/.test(s)};
 const HINT={isrc:'12 Zeichen, z. B. DEABC2600001',barcode:'12 oder 13 Ziffern mit gültiger Prüfziffer',date:'z. B. 2026 oder 2026-05-01',bpm:'Nur Zahl',track:'Nur Zahl',tracks:'Nur Zahl',disc:'Nur Zahl',discs:'Nur Zahl'};
 
@@ -300,7 +308,7 @@ function list(){
  $('cnt').textContent=tr.length===1?'1 Song':tr.length+' Songs';$('all').checked=tr.length>0&&sel.size===tr.length;$('all').indeterminate=sel.size>0&&sel.size<tr.length;
  $('list').innerHTML=tr.map(t=>{const m=[['title','Titel'],['artist','Künstler']].filter(x=>!t.v[x[0]]).map(x=>x[1]);if(!t.pic)m.push('Cover');
   return`<li class="${sel.has(t.id)?'s':''}"><input type="checkbox" data-c="${t.id}" ${sel.has(t.id)?'checked':''} aria-label="${esc(t.name)} auswählen"><img class="th" src="${url(t.pic)}" alt=""><button data-t="${t.id}"><strong>${esc(t.v.title||t.name)}</strong><span>${esc([t.v.artist,t.tech.Format,time(t.tech.sec),dirty(t)?'geändert':t.saved?'gespeichert':''].filter(Boolean).join(' · '))}</span>${m.length?`<span class="m">Fehlt: ${m.join(', ')}</span>`:''}</button></li>`}).join('');
- const n=tr.filter(dirty).length;$('outI').textContent=`${n} von ${tr.length} Songs geändert. ${sel.size>1?`Es werden die ${sel.size} ausgewählten Songs gespeichert.`:'Es werden alle Songs gespeichert.'} Der Klang bleibt unverändert.`;
+ const n=tr.filter(dirty).length;$('outI').textContent=`${n} von ${tr.length} Songs geändert. ${sel.size>1?`Es werden die ${sel.size} ausgewählten Songs gespeichert.`:'Es werden alle Songs gespeichert.'} ${tr.some(t=>t.edited)?'Bei bearbeiteten Dateien ist der Ton geändert.':'Der Klang bleibt unverändert.'}`;
  $('bOver').hidden=!tr.some(t=>t.h)}
 const MAIN=['title','artist','genre'],box=l=>l.map(([k,l])=>`<label class="${/lyrics|comment/.test(k)?'f':/title|artist|album|composer|lyricist|label|copyright|isrc|barcode/.test(k)?'w':''}">${l}${k==='lyrics'?`<textarea id="f-${k}"></textarea>`:`<input id="f-${k}">`}<span class="hint" id="h-${k}" hidden>${HINT[k]||''}</span></label>`).join('');
 $('fld').innerHTML=box(MAIN.map(k=>FIELDS.find(f=>f[0]===k)));$('fld2').innerHTML=box(FIELDS.filter(f=>!MAIN.includes(f[0])));
@@ -457,5 +465,45 @@ $('bCsv').onclick=()=>lock(async()=>{const q=s=>{s=String(s??'');if(/^[=+@-]/.te
 if('serviceWorker'in navigator&&isSecureContext&&location.protocol!=='file:')navigator.serviceWorker.register('../sw.js').catch(()=>{});
 addEventListener('beforeunload',e=>{if(tr.some(dirty))e.preventDefault()});
 draw();
+
+// --- Album zusammenstellen (auch aus Singles) ---
+{let al=[],cov=null,drag=-1;
+const draw2=()=>{$('aList').innerHTML=al.map((t,i)=>`<li draggable="true" data-i="${i}" style="padding:4px 0"><span style="display:flex;gap:6px;align-items:center"><span style="flex:1;overflow-wrap:anywhere">${esc(t.v.title||t.name)}</span><button data-m="-1" aria-label="Nach oben">↑</button><button data-m="1" aria-label="Nach unten">↓</button><button data-m="x">Herausnehmen</button></span></li>`).join('');$('aImg').src=url(cov)};
+const move=(i,j)=>{if(j<0||j>=al.length)return;al.splice(j,0,al.splice(i,1)[0]);draw2()};
+const one=k=>al.find(t=>t.v[k])?.v[k]||'',same=k=>al.every(t=>t.v[k]===al[0].v[k])?al[0].v[k]:'';
+$('bAlbum').onclick=()=>{if(busy)return;al=[...scope()];if(!al.length)return;cov=al.find(t=>t.pic)?.pic||null;
+ $('aT').value=same('album');$('aA').value=one('artist');$('aG').value=one('genre');$('aY').value=one('date')||String(new Date().getFullYear());$('aMsg').textContent='';draw2();$('alb').showModal()};
+$('aList').onclick=e=>{const m=e.target.dataset.m;if(!m)return;const i=+e.target.closest('li').dataset.i;if(m==='x'){al.splice(i,1);draw2()}else move(i,i+ +m)};
+$('aList').ondragstart=e=>{drag=+e.target.closest('li').dataset.i;e.dataTransfer.setData('text/plain',String(drag))};
+$('aList').ondragover=e=>e.preventDefault();
+$('aList').ondrop=e=>{e.preventDefault();e.stopPropagation();const li=e.target.closest('li');if(li&&drag>=0)move(drag,+li.dataset.i);drag=-1};
+$('aPic').onclick=()=>$('aFile').click();
+$('aFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const o=$('oSize').value,fit=$('oFit').value;$('oSize').value='3000';$('oFit').value='crop';
+ try{cov=await shape(f);$('aMsg').textContent=cov.w<1400?`Achtung: Das Bild hat nur ${cov.w} Pixel. Für CD und Streaming besser 3000.`:'';draw2()}catch{$('aMsg').textContent='Dieses Bild kann nicht gelesen werden.'}finally{$('oSize').value=o;$('oFit').value=fit}};
+$('aNo').onclick=()=>$('alb').close();
+$('aOk').onclick=()=>{const T=$('aT').value.trim(),A=$('aA').value.trim(),G=$('aG').value.trim(),Y=$('aY').value.trim();
+ if(!T||!A||!al.length){$('aMsg').textContent=!al.length?'Im Album ist kein Song.':'Bitte Albumtitel und Künstler eintragen.';return}
+ snap();al.forEach((t,i)=>{Object.assign(t.v,{album:T,albumartist:A,artist:t.v.artist||A,track:String(i+1),tracks:String(al.length)});if(G)t.v.genre=G;if(Y)t.v.date=Y;if(cov)t.pic=cov});
+ tr=[...al,...tr.filter(t=>!al.includes(t))];sel=new Set(al.map(t=>t.id));$('oTpl').value='{track} - {title}';$('alb').close();draw();say(`Album „${T}“ mit ${al.length} Song(s) zusammengestellt. Zum Schluss auf „Fertige Songs speichern“ klicken.`)}}
+
+// --- Ton nacharbeiten ---
+async function tone(file,bits,rate,o){
+ const ctx=new OfflineAudioContext(1,1,rate),b=await ctx.decodeAudioData(await file.arrayBuffer()),ch=[...Array(b.numberOfChannels)].map((_,c)=>b.getChannelData(c));
+ let a=0,e=b.length;if(o.trim){const loud=i=>ch.some(d=>Math.abs(d[i])>0.001);while(a<e&&!loud(a))a++;while(e>a&&!loud(e-1))e--;if(e<=a)throw Error('Die Datei ist stumm');a=Math.max(0,a-Math.round(rate*.05));e=Math.min(b.length,e+Math.round(rate*.2))}
+ const n=e-a,d=ch.map(x=>x.slice(a,e));
+ if(o.norm){let p=0;for(const x of d)for(let i=0;i<n;i++)p=Math.max(p,Math.abs(x[i]));if(p>0){const g=0.891/p;for(const x of d)for(let i=0;i<n;i++)x[i]*=g}}
+ const fi=Math.min(n,Math.round(o.in*rate)),fo=Math.min(n,Math.round(o.out*rate));for(const x of d){for(let i=0;i<fi;i++)x[i]*=i/fi;for(let i=0;i<fo;i++)x[n-1-i]*=i/fo}
+ const B=bits===24?3:2,size=n*d.length*B,u=new Uint8Array(44+size),v=new DataView(u.buffer),w=(p,s)=>{for(let i=0;i<s.length;i++)u[p+i]=s.charCodeAt(i)};
+ w(0,'RIFF');v.setUint32(4,36+size,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,d.length,true);v.setUint32(24,rate,true);v.setUint32(28,rate*d.length*B,true);v.setUint16(32,d.length*B,true);v.setUint16(34,B*8,true);w(36,'data');v.setUint32(40,size,true);
+ const max=B===3?8388607:32767;let q=44;for(let i=0;i<n;i++)for(const x of d){const s=Math.max(-max-1,Math.min(max,Math.round(x[i]*max)));u[q++]=s&255;u[q++]=s>>8&255;if(B===3)u[q++]=s>>16&255}
+ return new File([u],file.name,{type:'audio/wav'})}
+const swap=async(t,file)=>{const v={...t.v},pic=t.pic;await load(t,file);t.v={...t.v,...v};t.pic=pic;delete $('au').dataset.id};
+$('tGo').onclick=async()=>{if(busy)return;const l=pick().filter(t=>t.tech.Format==='WAV');if(!l.length){say('Bitte zuerst eine WAV-Datei auswählen.');return}
+ busy=true;$('tGo').disabled=true;const o={trim:$('tTrim').checked,norm:$('tNorm').checked,in:+$('tIn').value||0,out:+$('tOut').value||0},bad=[];
+ try{for(const[i,t]of l.entries()){say(`Bearbeite Ton ${i+1} von ${l.length}: ${t.name}`);try{t.orig??=t.file;const old=t.bPic,base=t.base;await swap(t,await tone(t.orig,t.tech.bits,t.tech.rate,o));
+   // neue Datei: Angaben und Cover müssen beim Speichern neu hineingeschrieben werden
+   t.edited=true}catch(e){bad.push(`${t.name}: ${e.message}`)}}}
+ finally{busy=false;$('tGo').disabled=false;undo=[];draw();say(`${l.length-bad.length} WAV-Datei(en) bearbeitet. Zum Behalten auf „Fertige Songs speichern“ klicken.`+(bad.length?`\nNicht möglich: ${bad.join('; ')}`:''))}};
+$('tBack').onclick=async()=>{if(busy)return;const l=pick().filter(t=>t.orig);if(!l.length){say('Bei der Auswahl ist nichts am Ton geändert.');return}for(const t of l){await swap(t,t.orig);t.edited=false}undo=[];draw();say(`${l.length} Original(e) wiederhergestellt.`)};
 }
 </script></body></html>
