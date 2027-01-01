@@ -1,5 +1,5 @@
 {
- "stand": "2027-01-01T09:00",
+ "stand": "2027-01-01T09:45",
  "alben": [
   {
    "artist": "Dylan Cross",
@@ -21,7 +21,7 @@
    "artist": "Käpt'n Rausch",
    "genre": "Schlager",
    "title": "Leinen los, wir feiern!",
-   "tracks": 1,
+   "tracks": 2,
    "year": "2026",
    "suno": "d6c5daca-04e0-44b0-aef8-aae6e825bdf4"
   },
