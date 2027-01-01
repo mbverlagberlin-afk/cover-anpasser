@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "OneBerlin Records – Suno-Abgleich",
+  "version": "1.0.0",
+  "description": "Übernimmt Albumnamen und Songzahlen von deiner Suno-Albenseite in die Künstlerübersicht von MediaStudio.",
+  "icons": { "128": "icon128.png" },
+  "permissions": ["storage"],
+  "content_scripts": [
+    { "matches": ["https://suno.com/*"], "js": ["suno.js"], "run_at": "document_idle" },
+    { "matches": ["https://mbverlagberlin-afk.github.io/cover-anpasser/*"], "js": ["tool.js"], "run_at": "document_idle", "all_frames": true }
+  ]
+}
