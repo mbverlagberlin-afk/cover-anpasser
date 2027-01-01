@@ -42,4 +42,10 @@ Dazu CD- und Vinyl-Artwork in den Bildgrößen von elasticStage.
 - Vorgaben, Titelnummern und fortlaufende ISRC für viele Songs auf einmal
 - Texterkennung: Tesseract.js, liegt in `musik/lib/` (Apache-Lizenz 2.0)
 
+### Künstler (Bereich `kuenstler/`)
+
+- Übersicht für OneBerlin Records: Künstler, Genres, Status, Alben und Stand der Veröffentlichung
+- Liest Künstler, Alben, Genre und Titelzahl aus einem Musikordner
+- Tabelle (CSV), Druck/PDF und Sicherung; die Daten liegen nur im Browser des Geräts
+
 Alle Bilder bleiben auf dem eigenen Gerät – nichts wird hochgeladen.
