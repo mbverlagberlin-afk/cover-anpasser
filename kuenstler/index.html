@@ -46,7 +46,7 @@ dialog form{padding:22px}.grid{display:grid;grid-template-columns:repeat(auto-fi
 <button class="p" id="bWeb">Webseite aktualisieren</button>
 <button id="bConn">Verbindung</button>
 <button id="bSuno">Suno öffnen</button>
-<button id="bMark">Suno-Lesezeichen</button>
+<button id="bMark">Suno einfügen</button>
 <button id="bScan">Musikordner einlesen</button>
 <button id="bCsv">Als Tabelle speichern</button>
 <button id="bPrint">Drucken / PDF</button>
@@ -107,11 +107,10 @@ dialog form{padding:22px}.grid{display:grid;grid-template-columns:repeat(auto-fi
 <div class="row" style="justify-content:space-between"><button type="button" id="cOff">Verbindung trennen</button><span class="row"><button type="button" id="cCancel">Abbrechen</button><button class="p">Speichern</button></span></div>
 </form></dialog>
 <dialog id="mark"><form method="dialog" style="padding:22px">
-<h2>Suno übernehmen mit einem Klick</h2>
-<p>Einmal einrichten: Lesezeichenleiste mit <b>Strg + Umschalt + B</b> einblenden und den roten Knopf mit der Maus in die Leiste ziehen.</p>
-<p><a id="bml" style="display:inline-block;background:#c4161c;color:#fff;padding:12px 18px;border-radius:4px;font-weight:800;text-decoration:none">Suno übernehmen</a></p>
-<p>Danach: bei Suno „Library → Albums“ öffnen und das Lesezeichen anklicken. Es nutzt deine bestehende Anmeldung und braucht kein Passwort.</p>
-<button class="p">Schließen</button></form></dialog>
+<h2>Stand von Suno einfügen</h2>
+<p>1. Bei Suno „Library → Albums“ öffnen.<br>2. <b>Strg + A</b> drücken, dann <b>Strg + C</b>.<br>3. Hierher zurück und <b>Strg + V</b> drücken.</p>
+<textarea id="paste" rows="4" style="width:100%" placeholder="Hier mit Strg + V einfügen"></textarea>
+<p><button>Schließen</button></p></form></dialog>
 <input type="file" id="iDir" webkitdirectory hidden><input type="file" id="iBackup" accept=".json" hidden>
 <script>
 const KEY="obr-kuenstler",$=s=>document.querySelector(s);
@@ -279,41 +278,30 @@ async function syncSuno(){let s;try{s=await (await fetch("suno.json",{cache:"no-
     if(r){r.tracks=String(x.tracks);r.genre=r.genre||x.genre;r.year=r.year||x.year}
     else a.releases.push({title:x.title,genre:x.genre,year:x.year,tracks:String(x.tracks),stage:STAGE[0],code:""})}
   if(save())localStorage.setItem("obr-suno",s.stand);render()}
-// Lesezeichen: läuft auf suno.com, liest nur die sichtbare Albenliste und öffnet damit diese Seite.
-function grab(target){
-  if(location.hostname!=="suno.com"||!location.pathname.startsWith("/me/albums"))return alert("Bitte zuerst bei Suno „Library → Albums“ öffnen.");
-  const me=(document.querySelector('a[href^="/@"]')?.getAttribute("href")||"").slice(2),found={};
-  for(const a of document.querySelectorAll('a[href^="/album/"]')){const t=a.textContent.trim();if(!t)continue;
-    let c=a;while(c.parentElement&&!/\d+\s+songs?/.test(c.textContent))c=c.parentElement;
-    const rest=c.textContent.replace(t,""),n=rest.match(/(\d+)\s+songs?/);
-    if(n&&rest.includes(me))found[a.getAttribute("href").slice(7)]=[t,+n[1]]}
-  const list=Object.entries(found).map(([id,[t,n]])=>[id,t,n]);
-  if(!list.length)return alert("Keine eigenen Alben gefunden. Warte, bis die Seite fertig geladen ist, und klicke noch einmal.");
-  window.open(target+"#suno="+encodeURIComponent(JSON.stringify(list)),"_blank")}
-$("#bml").href="javascript:"+encodeURIComponent(`(${grab})(${JSON.stringify(location.origin+location.pathname)});void 0`);
-$("#bml").onclick=e=>{e.preventDefault();alert("Bitte nicht klicken, sondern in die Lesezeichenleiste ziehen.")};
-$("#bMark").onclick=()=>$("#mark").showModal();
-function takeSuno(){if(!location.hash.startsWith("#suno="))return;
-  let list;try{list=JSON.parse(decodeURIComponent(location.hash.slice(6)))}catch(e){list=null}
-  history.replaceState(null,"",location.pathname);
-  if(!Array.isArray(list))return say("Die Daten von Suno waren unvollständig. Bitte noch einmal klicken.");
+// Aus der kopierten Suno-Albenseite: „Titel“, darunter „oneberlinrecords · N songs“.
+function readPaste(text){const found=[],re=/^[ \t]*(\S[^\n]*?)[ \t]*\n\s*oneberlinrecords\s*·\s*(\d+)\s+songs?\b/gm;
+  for(const m of text.replace(/\r/g,"").matchAll(re))found.push([null,m[1],+m[2]]);return found}
+addEventListener("paste",e=>{const text=e.clipboardData.getData("text"),list=readPaste(text),inBox=e.target.id==="paste";
+  if(!list.length){if(inBox){e.preventDefault();alert("Darin sind keine Alben. Bitte bei Suno „Library → Albums“ öffnen, Strg + A, dann Strg + C.")}return}
+  e.preventDefault();$("#mark").close();applySuno(list)});
+$("#bMark").onclick=()=>{$("#paste").value="";$("#mark").showModal();$("#paste").focus()};
+function applySuno(list){
   const neu=[],geändert=[],add=[];
   for(const[id,full,n]of list){if(typeof full!=="string"||!(n>=0))continue;
     const m=full.match(/^(.+?)\s+[–—-]\s+(.+)$/),title=m?m[2]:full;
-    let r;for(const a of data){r=a.releases.find(r=>r.suno===id||r.title.toLowerCase()===title.toLowerCase()&&(!m||a.name.toLowerCase()===m[1].toLowerCase()));if(r)break}
-    if(r){if(+r.tracks!==n)geändert.push(`${r.title}: ${r.tracks||0} → ${n} Songs`);add.push(()=>{r.tracks=String(n);r.suno=id})}
+    let r;for(const a of data){r=a.releases.find(r=>id&&r.suno===id||r.title.toLowerCase()===title.toLowerCase()&&(!m||a.name.toLowerCase()===m[1].toLowerCase()));if(r)break}
+    if(r){if(+r.tracks!==n)geändert.push(`${r.title}: ${r.tracks||0} → ${n} Songs`);add.push(()=>{r.tracks=String(n);if(id)r.suno=id})}
     else{neu.push(`${full} (${n} Songs)`);add.push(()=>{const name=m?m[1]:(prompt(`Welcher Künstler gehört zum Album „${title}“?`)||"").trim();if(!name)return;
       let a=data.find(a=>a.name.toLowerCase()===name.toLowerCase());
       if(!a){a={id:uid(),name,genre:"",status:STATUS[0],kind:"Pseudonym",bio:"",note:"",pic:"",releases:[]};data.push(a)}
-      a.releases.push({title,genre:a.genre,year:String(new Date().getFullYear()),tracks:String(n),stage:STAGE[0],code:"",suno:id})})}}
+      a.releases.push({title,genre:a.genre,year:String(new Date().getFullYear()),tracks:String(n),stage:STAGE[0],code:"",suno:id||""})})}}
   if((neu.length||geändert.length)&&!confirm(`Von Suno übernehmen?\n\n${neu.length?"Neu:\n"+neu.join("\n")+"\n\n":""}${geändert.join("\n")}`))return;
   add.forEach(f=>f());if(!save())return;render();
   say(`Suno abgeglichen: ${list.length} Alben gelesen, ${neu.length} neu, ${geändert.length} geändert.`)}
 addEventListener("storage",e=>{if(e.key===KEY&&e.newValue&&!$("#dlg").open){try{const l=JSON.parse(e.newValue);if(valid(l)){data=l;render()}}catch(x){}}});
-addEventListener("hashchange",takeSuno);
 ["q","fStatus","fStage"].forEach(i=>$("#"+i).addEventListener("input",render));
 $("#bReset").onclick=()=>{$("#q").value=$("#fStatus").value=$("#fStage").value="";genre="";render()};
 document.querySelectorAll("th button").forEach(b=>b.onclick=()=>{sort={k:b.dataset.s,d:sort.k===b.dataset.s?-sort.d:1};render()});
-render();syncSuno().then(takeSuno);
+render();syncSuno();
 </script>
 </body></html>
