@@ -46,6 +46,7 @@ Dazu CD- und Vinyl-Artwork in den Bildgrößen von elasticStage.
 
 - Übersicht für OneBerlin Records: Künstler, Genres, Status, Alben und Stand der Veröffentlichung
 - Liest Künstler, Alben, Genre und Titelzahl aus einem Musikordner
+- „Webseite aktualisieren“ schreibt aktive Künstler und veröffentlichte Alben auf oneberlinmedia.de/records/ (normale WordPress-Seite, Anmeldung mit Anwendungspasswort)
 - Tabelle (CSV), Druck/PDF und Sicherung; die Daten liegen nur im Browser des Geräts
 
 Alle Bilder bleiben auf dem eigenen Gerät – nichts wird hochgeladen.

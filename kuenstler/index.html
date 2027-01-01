@@ -33,6 +33,8 @@ dialog{border:0;border-radius:6px;padding:0;width:min(900px,96vw);max-height:92v
 dialog form{padding:22px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}label{display:block;font-size:13px;font-weight:600;color:var(--mute)}
 .rel{display:grid;grid-template-columns:2fr 1.2fr 80px 80px 1.4fr 1.4fr auto;gap:6px;margin-bottom:8px;align-items:end}
 .foot{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);margin:18px -22px -22px;padding:14px 22px;justify-content:space-between}
+.chk{display:flex;gap:8px;align-items:center;margin-top:12px;color:var(--ink);font-size:15px}.chk input{width:20px;min-height:0;height:20px;accent-color:var(--acc)}
+#conn p{margin:10px 0}#conn label:not(.chk){margin-top:10px}
 #msg{background:var(--ink);color:#fff;padding:12px 16px;border-radius:4px;margin-bottom:12px}
 @media(max-width:800px){.filters{grid-template-columns:1fr}.rel{grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);padding-bottom:8px}main{padding:12px}}
 @media print{header .row,.filters,#genres,#msg{display:none!important}body{background:#fff}tbody tr{break-inside:avoid}}
@@ -41,6 +43,8 @@ dialog form{padding:22px}.grid{display:grid;grid-template-columns:repeat(auto-fi
 <h1><b>OneBerlin</b> Records</h1>
 <div class="row">
 <button class="p" id="bNew">+ Neuer Künstler</button>
+<button class="p" id="bWeb">Webseite aktualisieren</button>
+<button id="bConn">Verbindung</button>
 <button id="bScan">Musikordner einlesen</button>
 <button id="bCsv">Als Tabelle speichern</button>
 <button id="bPrint">Drucken / PDF</button>
@@ -77,6 +81,7 @@ dialog form{padding:22px}.grid{display:grid;grid-template-columns:repeat(auto-fi
 <label>Art<select id="fKind"><option>Pseudonym</option><option>Echte Person</option><option>Band / Projekt</option></select></label>
 <label>Foto oder Logo<input type="file" id="fPic" accept="image/*"></label>
 </div>
+<label class="chk"><input type="checkbox" id="fWeb"> Auf der Webseite zeigen</label>
 <label style="margin-top:12px">Beschreibung<textarea id="fBio"></textarea></label>
 <label style="margin-top:12px">Interne Notizen<textarea id="fNote"></textarea></label>
 <h3>Alben und Singles</h3>
@@ -87,6 +92,16 @@ dialog form{padding:22px}.grid{display:grid;grid-template-columns:repeat(auto-fi
 <button type="button" id="bDelA">Künstler löschen</button>
 <span class="row"><button type="button" id="bCancel">Abbrechen</button><button class="p" value="ok">Speichern</button></span>
 </div>
+</form></dialog>
+<dialog id="conn"><form method="dialog" id="connF">
+<h2>Verbindung zu oneberlinmedia.de</h2>
+<p>Einmalig einrichten: Öffne die Freigabeseite, melde dich an, bestätige „MediaStudio“ und füge das angezeigte Anwendungspasswort hier ein.</p>
+<p><a id="cAuth" target="_blank" rel="noopener" href="https://oneberlinmedia.de/wp-admin/authorize-application.php?app_name=MediaStudio">Freigabeseite öffnen</a></p>
+<label>WordPress-Benutzername<input id="cUser" autocomplete="off"></label>
+<label>Anwendungspasswort<input id="cPass" type="password" autocomplete="off"></label>
+<label class="chk"><input type="checkbox" id="cAuto"> Nach jedem Speichern automatisch aktualisieren</label>
+<p>Das Passwort bleibt nur in diesem Browser. Es gilt für dein ganzes WordPress-Konto; in deinem WordPress-Profil kannst du es jederzeit widerrufen.</p>
+<div class="row" style="justify-content:space-between"><button type="button" id="cOff">Verbindung trennen</button><span class="row"><button type="button" id="cCancel">Abbrechen</button><button class="p">Speichern</button></span></div>
 </form></dialog>
 <input type="file" id="iDir" webkitdirectory hidden><input type="file" id="iBackup" accept=".json" hidden>
 <script>
@@ -141,19 +156,19 @@ function relRow(r={}){const inp=(k,label,extra={})=>{const i=el("input",{value:r
 function open(a){cur=a;pic=a?a.pic:"";say("");
   $("#dlgT").textContent=a?a.name:"Neuer Künstler";$("#bDelA").hidden=!a;
   $("#fName").value=a?.name||"";$("#fGenre").value=a?.genre||"";$("#fSt").value=a?.status||STATUS[0];$("#fKind").value=a?.kind||"Pseudonym";
-  $("#fBio").value=a?.bio||"";$("#fNote").value=a?.note||"";$("#fPic").value="";
+  $("#fWeb").checked=a?a.web!==false:true;$("#fBio").value=a?.bio||"";$("#fNote").value=a?.note||"";$("#fPic").value="";
   $("#gl").replaceChildren(...[...new Set([...GENRES,...data.flatMap(genresOf)])].sort().map(g=>el("option",{value:g})));
   $("#rels").replaceChildren();(a?.releases||[]).forEach(relRow);$("#dlg").showModal()}
 $("#frm").onsubmit=()=>{const releases=[...document.querySelectorAll(".rel")].map(row=>Object.fromEntries([...row.querySelectorAll("[data-k]")].map(i=>[i.dataset.k,i.value.trim()]))).filter(r=>r.title);
-  const a={id:cur?.id||uid(),name:$("#fName").value.trim(),genre:$("#fGenre").value.trim(),status:$("#fSt").value,kind:$("#fKind").value,bio:$("#fBio").value,note:$("#fNote").value,pic,releases};
-  const i=data.findIndex(x=>x.id===a.id);i<0?data.push(a):data[i]=a;save();render()};
+  const a={id:cur?.id||uid(),name:$("#fName").value.trim(),genre:$("#fGenre").value.trim(),status:$("#fSt").value,kind:$("#fKind").value,bio:$("#fBio").value,note:$("#fNote").value,pic,releases,web:$("#fWeb").checked,media:cur?.media};
+  const i=data.findIndex(x=>x.id===a.id);i<0?data.push(a):data[i]=a;const ok=save();render();if(ok&&conn().auto)publish(true)};
 $("#fPic").onchange=async e=>{const f=e.target.files[0];if(!f)return;
   try{const im=await createImageBitmap(f),s=Math.min(im.width,im.height),c=el("canvas",{width:240,height:240});
     c.getContext("2d").drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,240,240);pic=c.toDataURL("image/jpeg",.85)}
   catch(x){alert("Dieses Bild kann nicht gelesen werden.")}};
 $("#bNew").onclick=()=>open(null);$("#bRel").onclick=()=>relRow({genre:$("#fGenre").value});
 $("#bCancel").onclick=()=>$("#dlg").close();
-$("#bDelA").onclick=()=>{if(!confirm(`${cur.name} mit allen Alben löschen?`))return;data=data.filter(x=>x!==cur);save();$("#dlg").close();render()};
+$("#bDelA").onclick=()=>{if(!confirm(`${cur.name} mit allen Alben löschen?`))return;data=data.filter(x=>x!==cur);const ok=save();$("#dlg").close();render();if(ok&&conn().auto)publish(true)};
 
 // Musikordner: Angaben aus den Datei-Tags lesen (gleicher Leser wie im Bereich Musik)
 let core;
@@ -196,6 +211,48 @@ $("#iBackup").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(
     if(data.length&&!confirm(`Die jetzige Liste durch die Sicherung (${l.length} Künstler) ersetzen?`))return;
     data=l.map(a=>({id:uid(),genre:"",status:STATUS[0],kind:"Pseudonym",bio:"",note:"",...a,pic:/^data:image\//.test(a.pic)?a.pic:""}));save();render();say("Sicherung geladen.")}
   catch(x){say("Diese Datei ist keine gültige Sicherung.")}};
+
+// Webseite: eine normale WordPress-Seite, kein Plugin. Nur veröffentlichte Alben aktiver Künstler.
+const API="https://oneberlinmedia.de/wp-json/wp/v2/",SLUG="records",CONN="obr-wp",ONLINE=["Im Radio","Bei elasticStage (CD)","Im Shop"];
+function conn(){try{return JSON.parse(localStorage.getItem(CONN))||{}}catch(e){return{}}}
+const esc=t=>String(t??"").replace(/[&<>"'\[\]]/g,c=>"&#"+c.charCodeAt(0)+";");
+async function wp(path,opt={}){const c=conn(),auth="Basic "+btoa(String.fromCharCode(...new TextEncoder().encode(c.user+":"+c.pass)));
+  const r=await fetch(API+path,{...opt,credentials:"omit",headers:{Authorization:auth,...opt.headers}});
+  if(!r.ok)throw Error(r.status===401||r.status===403?"Anmeldung abgelehnt. Bitte unter „Verbindung“ Name und Anwendungspasswort prüfen.":`Die Webseite meldet Fehler ${r.status}.`);
+  return r.json()}
+const hash=t=>{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return t.length+":"+h};
+async function photo(a){if(!a.pic)return"";const h=hash(a.pic);if(a.media?.h===h)return a.media.url;
+  const bin=await (await fetch(a.pic)).blob();
+  const m=await wp("media",{method:"POST",headers:{"Content-Type":"image/jpeg","Content-Disposition":`attachment; filename="records-kuenstler-${a.id}.jpg"`},body:bin});
+  a.media={h,url:m.source_url};save();return m.source_url}
+const shown=()=>data.filter(a=>a.web!==false&&a.status==="Aktiv").sort((x,y)=>x.name.localeCompare(y.name,"de"));
+async function page(list){let cards="";
+  for(const a of list){const url=await photo(a),rel=a.releases.filter(r=>ONLINE.includes(r.stage));
+    cards+=`<div style="border:1px solid #dcdde2;border-top:5px solid #c4161c;background:#fff;color:#17181c;padding:20px">`+
+      (url?`<img src="${esc(url)}" alt="${esc(a.name)}" style="width:100%;height:auto;aspect-ratio:1;object-fit:cover">`:"")+
+      `<h2 style="margin:14px 0 4px">${esc(a.name)}</h2><p style="margin:0;color:#c4161c;font-weight:700">${esc(genresOf(a).join(" · "))}</p>`+
+      (a.bio?`<p>${esc(a.bio)}</p>`:"")+
+      (rel.length?`<ul style="padding-left:18px">${rel.map(r=>`<li><strong>${esc(r.title)}</strong>${r.year?` (${esc(r.year)})`:""}</li>`).join("")}</ul>`:"")+`</div>`}
+  return `<!-- wp:html -->\n<div class="obr-records" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:24px">${cards||"<p>Zurzeit sind keine Künstler eingetragen.</p>"}</div>\n<!-- /wp:html -->`}
+let busy=false,again=false;
+async function publish(silent){if(!conn().pass)return openConn();
+  if(busy){again=true;return}
+  const list=shown();
+  if(!silent&&!confirm(`Jetzt auf oneberlinmedia.de/${SLUG}/ veröffentlichen?\n\n${list.map(a=>a.name).join(", ")||"Keine Künstler (Seite wird geleert)"}\n\nNotizen und unveröffentlichte Alben werden nicht gezeigt.`))return;
+  busy=true;say("Webseite wird aktualisiert …");
+  try{const found=await wp(`pages?slug=${SLUG}&status=publish,draft,private,pending,future&context=edit`),old=found[0];
+    if(old&&!old.content.raw.includes("obr-records"))throw Error(`Unter /${SLUG}/ gibt es schon eine andere Seite. Sie wird nicht überschrieben.`);
+    if(!old&&!list.length)throw Error("Es gibt noch keinen aktiven Künstler für die Webseite.");
+    const body={content:await page(list)};
+    if(!old)Object.assign(body,{title:"OneBerlin Records",slug:SLUG,status:"publish"});
+    const p=await wp(old?`pages/${old.id}`:"pages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    say(p.status==="publish"?`Webseite aktualisiert: ${p.link}`:"Gespeichert. Die Seite ist in WordPress noch nicht veröffentlicht.")}
+  catch(x){say("Webseite nicht aktualisiert. "+(x instanceof TypeError?"Keine Verbindung zur Webseite.":x.message))}
+  busy=false;if(again){again=false;publish(true)}}
+function openConn(){const c=conn();$("#cUser").value=c.user||"";$("#cPass").value=c.pass||"";$("#cAuto").checked=!!c.auto;$("#conn").showModal()}
+$("#bWeb").onclick=()=>publish(false);$("#bConn").onclick=openConn;$("#cCancel").onclick=()=>$("#conn").close();
+$("#cOff").onclick=()=>{localStorage.removeItem(CONN);$("#conn").close();say("Verbindung getrennt.")};
+$("#connF").onsubmit=()=>{localStorage.setItem(CONN,JSON.stringify({user:$("#cUser").value.trim(),pass:$("#cPass").value.trim(),auto:$("#cAuto").checked}))};
 
 $("#fSt").append(...STATUS.map(s=>el("option",{textContent:s})));
 $("#fStatus").append(el("option",{value:"",textContent:"Jeder Status"}),...STATUS.map(s=>el("option",{textContent:s})));
