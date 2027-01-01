@@ -287,14 +287,16 @@ addEventListener("paste",e=>{const text=e.clipboardData.getData("text"),list=rea
 // Stand von der Chrome-Erweiterung „Suno-Abgleich“.
 addEventListener("message",e=>{const s=e.data&&e.data.obrSuno;
   if(e.source!==window||e.origin!==location.origin||!s||!Array.isArray(s.list)||$("#dlg").open)return;
-  if(String(s.stand)===localStorage.getItem("obr-ext"))return;
-  applySuno(s.list,true);localStorage.setItem("obr-ext",String(s.stand))});
+  if(String(s.stand)===localStorage.getItem("obr-ext2"))return;
+  applySuno(s.list,true);localStorage.setItem("obr-ext2",String(s.stand))});
 $("#bMark").onclick=()=>{$("#paste").value="";$("#mark").showModal();$("#paste").focus()};
 function applySuno(list,auto){
   const neu=[],geändert=[],add=[];
   for(const[id,full,n]of list){if(typeof full!=="string"||!(n>=0))continue;
-    const teile=full.split(/\s+[–—-]\s+/),genre=teile.length>2?teile.pop().trim():"",m=teile.length>1?[full,teile[0],teile.slice(1).join(" – ")]:null,title=m?m[2]:full;
-    let r;for(const a of data){r=a.releases.find(r=>id&&r.suno===id||r.title.toLowerCase()===title.toLowerCase()&&(!m||a.name.toLowerCase()===m[1].toLowerCase()));if(r)break}
+    let teile=full.split(/\s+[–—-]\s+/);const kurz=teile.length<2&&full.match(/^([^-–—]{4,}?)[-–—](.+)$/);if(kurz)teile=[kurz[1].trim(),kurz[2].trim()];const genre=teile.length>2?teile.pop().trim():"",m=teile.length>1?[full,teile[0],teile.slice(1).join(" – ")]:null,title=m?m[2]:full;
+    let r,bei;for(const a of data){r=a.releases.find(r=>id&&r.suno===id||r.title.toLowerCase()===full.toLowerCase()||r.title.toLowerCase()===title.toLowerCase()&&(!m||a.name.toLowerCase()===m[1].toLowerCase()));if(r){bei=a;break}}
+    // Lag das Album bisher unter dem Label, kommt es zum Künstler aus dem Albumnamen.
+    if(r&&m&&bei.name==="OneBerlinRecords"&&m[1].toLowerCase()!==bei.name.toLowerCase()){const alt=bei,rel=r;geändert.push(`${title}: jetzt bei ${m[1]}`);add.push(()=>{alt.releases.splice(alt.releases.indexOf(rel),1);let a=data.find(a=>a.name.toLowerCase()===m[1].toLowerCase());if(!a){a={id:uid(),name:m[1],genre:rel.genre||"",status:STATUS[0],kind:"Pseudonym",bio:"",note:"",pic:"",releases:[]};data.push(a)}rel.title=title;a.releases.push(rel);if(!alt.releases.length&&!alt.bio&&!alt.note&&!alt.pic)data.splice(data.indexOf(alt),1)})}
     if(r){if(+r.tracks!==n)geändert.push(`${r.title}: ${r.tracks||0} → ${n} Songs`);add.push(()=>{r.tracks=String(n);if(id)r.suno=id;if(genre)r.genre=genre})}
     else{neu.push(`${full} (${n} Songs)`);add.push(()=>{const name=m?m[1]:auto?"OneBerlinRecords":(prompt(`Welcher Künstler gehört zum Album „${title}“?`)||"").trim();if(!name)return;
       let a=data.find(a=>a.name.toLowerCase()===name.toLowerCase());
