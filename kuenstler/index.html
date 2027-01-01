@@ -45,6 +45,7 @@ dialog form{padding:22px}.grid{display:grid;grid-template-columns:repeat(auto-fi
 <button class="p" id="bNew">+ Neuer Künstler</button>
 <button class="p" id="bWeb">Webseite aktualisieren</button>
 <button id="bConn">Verbindung</button>
+<button id="bSuno">Suno öffnen</button>
 <button id="bScan">Musikordner einlesen</button>
 <button id="bCsv">Als Tabelle speichern</button>
 <button id="bPrint">Drucken / PDF</button>
@@ -107,7 +108,8 @@ dialog form{padding:22px}.grid{display:grid;grid-template-columns:repeat(auto-fi
 <script>
 const KEY="obr-kuenstler",$=s=>document.querySelector(s);
 const STATUS=["Aktiv","In Planung","Pausiert"];
-const STAGE=["In Arbeit","Fertig produziert","Im Radio","Bei elasticStage (CD)","Im Shop"];
+const STAGE=["Produktion bei Suno","Heruntergeladen","Im OneBerlinRadio","Bei elasticStage (CD)","Im Streaming","Fertig – bei Suno löschbar","Bei Suno gelöscht"];
+const DONE=STAGE[5];
 const GENRES=["Ambient","Blues","Chillout","Classical","Country","Dance","Electronic","Folk","Hip-Hop","House","Jazz","Lo-Fi","Metal","Pop","R&B","Reggae","Rock","Schlager","Soul","Soundtrack","Techno"];
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
@@ -116,7 +118,7 @@ const say=t=>{const m=$("#msg");m.textContent=t;m.hidden=!t};
 const valid=l=>Array.isArray(l)&&l.every(a=>a&&typeof a.name==="string"&&Array.isArray(a.releases));
 const stored=localStorage.getItem(KEY);
 try{const l=JSON.parse(stored||"null");if(valid(l))data=l}catch(e){say("Die gespeicherte Liste ist beschädigt. Bitte eine Sicherung laden.")}
-if(stored===null)data=[{id:uid(),name:"Dylan Cross",genre:"Jazz",status:"Aktiv",kind:"Pseudonym",bio:"",note:"",pic:"",releases:[{title:"Midnight Jazz Sessions",genre:"Jazz",year:"",tracks:"",stage:"In Arbeit",code:""}]}];
+if(stored===null)data=[{id:uid(),name:"Dylan Cross",genre:"Jazz",status:"Aktiv",kind:"Pseudonym",bio:"",note:"",pic:"",releases:[{title:"Midnight Jazz Sessions",genre:"Jazz",year:"",tracks:"",stage:STAGE[0],code:""}]}];
 function save(){try{localStorage.setItem(KEY,JSON.stringify(data));return true}catch(e){say("Speichern nicht möglich: Der Speicher ist voll. Bitte eine Sicherung speichern.");return false}}
 
 const count=a=>a.releases.length, titles=a=>a.releases.reduce((s,r)=>s+(+r.tracks||0),0);
@@ -130,7 +132,7 @@ function filtered(){const q=$("#q").value.trim().toLowerCase(),st=$("#fStatus").
 const avatar=a=>a.pic?el("img",{className:"pic",src:a.pic,alt:""}):el("span",{className:"pic",textContent:a.name.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase()});
 function render(){
   const all=data.flatMap(a=>a.releases),gs=[...new Set(data.flatMap(genresOf))].sort((a,b)=>a.localeCompare(b,"de"));
-  $("#kpi").replaceChildren(...[["Künstler",data.length],["Genres",gs.length],["Alben und Singles",all.length],["Titel",data.reduce((s,a)=>s+titles(a),0)],["Im Shop",all.filter(r=>r.stage==="Im Shop").length]]
+  $("#kpi").replaceChildren(...[["Künstler",data.length],["Genres",gs.length],["Alben und Singles",all.length],["Titel",data.reduce((s,a)=>s+titles(a),0)],["Bei Suno löschbar",all.filter(r=>r.stage===DONE).length]]
     .map(([l,n])=>el("div",{},el("strong",{textContent:n}),el("span",{textContent:l}))));
   if(genre&&!gs.includes(genre))genre="";
   $("#genres").replaceChildren(...["",...gs].map(g=>{const b=el("button",{textContent:g?`${g} (${data.filter(a=>genresOf(a).includes(g)).length})`:"Alle Genres",onclick:()=>{genre=g;render()}});b.setAttribute("aria-pressed",g===genre);return b}));
@@ -149,6 +151,7 @@ function render(){
 const select=(opts,v,label)=>{const s=el("select",{},...opts.map(o=>el("option",{textContent:o,value:o})));s.value=v||opts[0];s.setAttribute("aria-label",label);return s};
 function relRow(r={}){const inp=(k,label,extra={})=>{const i=el("input",{value:r[k]||"",...extra});i.dataset.k=k;return el("label",{},label,i)};
   const st=select(STAGE,r.stage,"Stand");st.dataset.k="stage";
+  st.onchange=()=>{if(st.value===DONE||st.value===STAGE[6])alert("Vor dem Löschen bei Suno: Jeden Song über den Download-Knopf von Suno herunterladen und die Dateien sichern. Gelöschte Songs holst du dir sonst nicht zurück.")};
   const g=inp("genre","Genre");g.querySelector("input").setAttribute("list","gl");
   const row=el("div",{className:"rel"},inp("title","Titel des Albums"),g,inp("year","Jahr",{inputMode:"numeric"}),inp("tracks","Songs",{inputMode:"numeric"}),el("label",{},"Stand",st),inp("code","EAN / ISRC"));
   row.append(el("button",{type:"button",textContent:"✕",title:"Album entfernen",onclick:()=>{if(confirm("Dieses Album entfernen?"))row.remove()}}));
@@ -193,7 +196,7 @@ $("#iDir").onchange=async e=>{const files=[...e.target.files].filter(f=>/\.(mp3|
     a.genre=a.genre||f.genre||"";
     const r=a.releases.find(x=>x.title.toLowerCase()===f.title.toLowerCase());
     if(r){r.tracks=String(Math.max(+r.tracks||0,f.n));r.genre=r.genre||f.genre||"";r.year=r.year||f.year;r.code=r.code||f.code||""}
-    else{a.releases.push({title:f.title,genre:f.genre||"",year:f.year,tracks:String(f.n),stage:"Fertig produziert",code:f.code||""});nr++}}
+    else{a.releases.push({title:f.title,genre:f.genre||"",year:f.year,tracks:String(f.n),stage:STAGE[1],code:f.code||""});nr++}}
   const ok=save();render();
   if(ok)say(`Fertig: ${files.length-skipped} Songs gelesen, neu angelegt: ${na} Künstler, ${nr} Alben.`+(skipped?` ${skipped} Dateien ohne Künstlerangabe oder nicht lesbar wurden übersprungen.`:""))};
 
@@ -213,7 +216,7 @@ $("#iBackup").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(
   catch(x){say("Diese Datei ist keine gültige Sicherung.")}};
 
 // Webseite: eine normale WordPress-Seite, kein Plugin. Nur veröffentlichte Alben aktiver Künstler.
-const API="https://oneberlinmedia.de/wp-json/wp/v2/",SLUG="records",CONN="obr-wp",ONLINE=["Im Radio","Bei elasticStage (CD)","Im Shop"];
+const API="https://oneberlinmedia.de/wp-json/wp/v2/",SLUG="records",CONN="obr-wp",ONLINE=[STAGE[2],STAGE[3],STAGE[4],STAGE[5],STAGE[6]];
 function conn(){try{return JSON.parse(localStorage.getItem(CONN))||{}}catch(e){return{}}}
 const esc=t=>String(t??"").replace(/[&<>"'\[\]]/g,c=>"&#"+c.charCodeAt(0)+";");
 async function wp(path,opt={}){const c=conn(),auth="Basic "+btoa(String.fromCharCode(...new TextEncoder().encode(c.user+":"+c.pass)));
@@ -249,7 +252,9 @@ async function publish(silent){if(!conn().pass)return openConn();
     say(p.status==="publish"?`Webseite aktualisiert: ${p.link}`:"Gespeichert. Die Seite ist in WordPress noch nicht veröffentlicht.")}
   catch(x){say("Webseite nicht aktualisiert. "+(x instanceof TypeError?"Keine Verbindung zur Webseite.":x.message))}
   busy=false;if(again){again=false;publish(true)}}
+const open_=u=>window.open(u,"_blank","noopener");
 function openConn(){const c=conn();$("#cUser").value=c.user||"";$("#cPass").value=c.pass||"";$("#cAuto").checked=!!c.auto;$("#conn").showModal()}
+$("#bSuno").onclick=()=>open_("https://suno.com");
 $("#bWeb").onclick=()=>publish(false);$("#bConn").onclick=openConn;$("#cCancel").onclick=()=>$("#conn").close();
 $("#cOff").onclick=()=>{localStorage.removeItem(CONN);$("#conn").close();say("Verbindung getrennt.")};
 $("#connF").onsubmit=()=>{localStorage.setItem(CONN,JSON.stringify({user:$("#cUser").value.trim(),pass:$("#cPass").value.trim(),auto:$("#cAuto").checked}))};
