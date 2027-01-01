@@ -55,6 +55,7 @@ dialog form{padding:22px}.grid{display:grid;grid-template-columns:repeat(auto-fi
 </header>
 <main>
 <div id="msg" role="status" hidden></div>
+<p id="sunoStand"></p>
 <div class="kpi" id="kpi"></div>
 <div id="genres" aria-label="Genres"></div>
 <div class="filters">
@@ -118,7 +119,6 @@ const say=t=>{const m=$("#msg");m.textContent=t;m.hidden=!t};
 const valid=l=>Array.isArray(l)&&l.every(a=>a&&typeof a.name==="string"&&Array.isArray(a.releases));
 const stored=localStorage.getItem(KEY);
 try{const l=JSON.parse(stored||"null");if(valid(l))data=l}catch(e){say("Die gespeicherte Liste ist beschädigt. Bitte eine Sicherung laden.")}
-if(stored===null)data=[{id:uid(),name:"Dylan Cross",genre:"Jazz",status:"Aktiv",kind:"Pseudonym",bio:"",note:"",pic:"",releases:[{title:"Midnight Jazz Sessions",genre:"Jazz",year:"",tracks:"",stage:STAGE[0],code:""}]}];
 function save(){try{localStorage.setItem(KEY,JSON.stringify(data));return true}catch(e){say("Speichern nicht möglich: Der Speicher ist voll. Bitte eine Sicherung speichern.");return false}}
 
 const count=a=>a.releases.length, titles=a=>a.releases.reduce((s,r)=>s+(+r.tracks||0),0);
@@ -262,9 +262,19 @@ $("#connF").onsubmit=()=>{localStorage.setItem(CONN,JSON.stringify({user:$("#cUs
 $("#fSt").append(...STATUS.map(s=>el("option",{textContent:s})));
 $("#fStatus").append(el("option",{value:"",textContent:"Jeder Status"}),...STATUS.map(s=>el("option",{textContent:s})));
 $("#fStage").append(el("option",{value:"",textContent:"Jeder Stand"}),...STAGE.map(s=>el("option",{textContent:s})));
+// Abgleich mit Suno: suno.json hält fest, was bei Suno liegt. Der eingestellte Stand wird nie überschrieben.
+async function syncSuno(){let s;try{s=await (await fetch("suno.json",{cache:"no-store"})).json()}catch(e){return}
+  $("#sunoStand").textContent=`Suno-Abgleich vom ${new Date(s.stand).toLocaleString("de-DE",{dateStyle:"medium",timeStyle:"short"})} Uhr`;
+  if(localStorage.getItem("obr-suno")===s.stand)return;
+  for(const x of s.alben){let a=data.find(d=>d.name.toLowerCase()===x.artist.toLowerCase());
+    if(!a){a={id:uid(),name:x.artist,genre:x.genre,status:STATUS[0],kind:"Pseudonym",bio:"",note:"",pic:"",releases:[]};data.push(a)}
+    const r=a.releases.find(r=>r.title.toLowerCase()===x.title.toLowerCase());
+    if(r){r.tracks=String(x.tracks);r.genre=r.genre||x.genre;r.year=r.year||x.year}
+    else a.releases.push({title:x.title,genre:x.genre,year:x.year,tracks:String(x.tracks),stage:STAGE[0],code:""})}
+  if(save())localStorage.setItem("obr-suno",s.stand);render()}
 ["q","fStatus","fStage"].forEach(i=>$("#"+i).addEventListener("input",render));
 $("#bReset").onclick=()=>{$("#q").value=$("#fStatus").value=$("#fStage").value="";genre="";render()};
 document.querySelectorAll("th button").forEach(b=>b.onclick=()=>{sort={k:b.dataset.s,d:sort.k===b.dataset.s?-sort.d:1};render()});
-render();
+render();syncSuno();
 </script>
 </body></html>

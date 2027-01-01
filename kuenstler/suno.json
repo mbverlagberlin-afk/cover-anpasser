@@ -1,0 +1,61 @@
+{
+ "stand": "2027-01-01T09:00",
+ "alben": [
+  {
+   "artist": "Dylan Cross",
+   "genre": "Jazz",
+   "title": "Midnight Jazz Sessions",
+   "tracks": 12,
+   "year": "2026",
+   "suno": "302a4c95-7fbb-4740-810a-f19861ea4f20"
+  },
+  {
+   "artist": "Milo Hart",
+   "genre": "Pop",
+   "title": "Between the Lights",
+   "tracks": 12,
+   "year": "2026",
+   "suno": "fac6c6fb-96e8-48ef-bbf9-fe0c3fdafe10"
+  },
+  {
+   "artist": "Käpt'n Rausch",
+   "genre": "Schlager",
+   "title": "Leinen los, wir feiern!",
+   "tracks": 1,
+   "year": "2026",
+   "suno": "d6c5daca-04e0-44b0-aef8-aae6e825bdf4"
+  },
+  {
+   "artist": "Jasper Licht",
+   "genre": "Soul",
+   "title": "Zwischen Herz und Seele",
+   "tracks": 12,
+   "year": "2026",
+   "suno": "1b72d0bb-8e2c-4ed6-9e46-3811602a09d1"
+  },
+  {
+   "artist": "Milo Finch",
+   "genre": "Indie Pop",
+   "title": "Between Cities and Dreams",
+   "tracks": 12,
+   "year": "2026",
+   "suno": "45dc1e5b-41b8-4911-97ad-3e4adca67859"
+  },
+  {
+   "artist": "Milo Chase",
+   "genre": "R&B",
+   "title": "After Midnight",
+   "tracks": 12,
+   "year": "2026",
+   "suno": "2d45c707-983f-45b5-8268-e3740204ef39"
+  },
+  {
+   "artist": "Bennett Gray",
+   "genre": "Folk",
+   "title": "River of Stories",
+   "tracks": 12,
+   "year": "2026",
+   "suno": "937d3a3a-7279-4dbf-98af-a7530627d13d"
+  }
+ ]
+}
